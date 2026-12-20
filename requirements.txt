@@ -1,0 +1,5 @@
+# Core runtime — Python 3.9+
+Pillow>=9.5
+numpy>=1.23,<3
+opencv-python>=4.6
+scipy>=1.9

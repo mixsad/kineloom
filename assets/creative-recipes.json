@@ -1,0 +1,1748 @@
+{
+  "schema_version": "1.0",
+  "updated": "2026-12-21",
+  "orientations": {
+    "vertical": {
+      "label": "竖屏 9:16",
+      "ratio": "9:16",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "safe": {
+        "top": 216,
+        "bottom": 420,
+        "left": 72,
+        "right": 128
+      },
+      "platforms": [
+        "抖音",
+        "快手",
+        "视频号",
+        "TikTok",
+        "Reels",
+        "Shorts"
+      ]
+    },
+    "horizontal": {
+      "label": "横屏 16:9",
+      "ratio": "16:9",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "safe": {
+        "top": 72,
+        "bottom": 112,
+        "left": 112,
+        "right": 112
+      },
+      "platforms": [
+        "B站",
+        "YouTube",
+        "西瓜视频",
+        "品牌官网",
+        "发布会"
+      ]
+    },
+    "cinematic": {
+      "label": "电影宽银幕 2.39:1",
+      "ratio": "2.39:1",
+      "width": 1920,
+      "height": 804,
+      "fps": 24,
+      "safe": {
+        "top": 56,
+        "bottom": 88,
+        "left": 104,
+        "right": 104
+      },
+      "platforms": [
+        "品牌片",
+        "企划片",
+        "大屏",
+        "横屏信息流"
+      ]
+    },
+    "square": {
+      "label": "方形 1:1",
+      "ratio": "1:1",
+      "width": 1080,
+      "height": 1080,
+      "fps": 30,
+      "safe": {
+        "top": 88,
+        "bottom": 132,
+        "left": 88,
+        "right": 88
+      },
+      "platforms": [
+        "朋友圈",
+        "Instagram",
+        "信息流"
+      ]
+    }
+  },
+  "durations": {
+    "15": {
+      "label": "15 秒 · 黄金短钩",
+      "seconds": 15,
+      "best_for": "单点爆击、汽车卡点、审美炫技"
+    },
+    "30": {
+      "label": "30 秒 · 完整叙事",
+      "seconds": 30,
+      "best_for": "大多数种草的默认选择：钩子、升级、回报、记忆点"
+    },
+    "45": {
+      "label": "45 秒 · 深度种草",
+      "seconds": 45,
+      "best_for": "需要细节证据与情绪转折的产品或故事"
+    },
+    "60": {
+      "label": "60 秒 · 品牌情绪片",
+      "seconds": 60,
+      "best_for": "品牌理念、人物情绪、完整起承转合"
+    }
+  },
+  "styles": {
+    "velocity_noir": {
+      "label": "暗夜霓虹 · 速度大片",
+      "en": "Velocity Noir",
+      "family": "automotive",
+      "thesis": "把机械的力量剪成一次夜间脉冲：黑场、冷色金属、暖色能量，在峰值处用声效把画面钉进节拍。",
+      "energy": 0.93,
+      "default_color": "neon_noir",
+      "default_edit": "beat_fastcut",
+      "default_audience": "car_enthusiasts",
+      "bpm": 128,
+      "mood": "high_energy",
+      "kinds": [
+        "streaks",
+        "horizon",
+        "gauge",
+        "chrome",
+        "road_grid",
+        "gauge",
+        "streaks",
+        "type_burst",
+        "horizon"
+      ],
+      "palette_hint": [
+        "neon_noir",
+        "teal_orange",
+        "cold_steel"
+      ],
+      "type": {
+        "display": "condensed_bold",
+        "tracking": -1,
+        "case": "upper"
+      },
+      "motion": {
+        "pool": [
+          "push_in",
+          "whip_settle",
+          "orbit_sim",
+          "speed_ramp"
+        ],
+        "transition_pool": [
+          "hard",
+          "flash",
+          "whip"
+        ]
+      },
+      "grade": {
+        "contrast": 1.12,
+        "saturation": 1.08,
+        "brightness": -0.015,
+        "gamma": 0.97
+      },
+      "hook": [
+        "0.0 秒先给出最亮或最快的 0.4 秒，再回到暗部建立反差",
+        "让轮毂、灯带或速度表在重拍上完成一次明确变化"
+      ],
+      "pitfalls": [
+        "全片都亮等于没有高潮",
+        "霓虹色超过三种会廉价",
+        "速度线不能遮挡主体识别区"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 6.8,
+        "spring_cycles": 1.02,
+        "spring_amplitude": 0.75,
+        "camera_gain": 1.0,
+        "ambient_drift": 0.045
+      }
+    },
+    "editorial_chrome": {
+      "label": "冷冽金属 · 汽车编辑大片",
+      "en": "Editorial Chrome",
+      "family": "automotive",
+      "thesis": "像高端汽车杂志的封面动态化：克制的冷灰、准确的几何、少量的暖色只留给机械高光。",
+      "energy": 0.72,
+      "default_color": "cold_steel",
+      "default_edit": "speed_ramp",
+      "default_audience": "luxury_buyers",
+      "bpm": 108,
+      "mood": "sleek",
+      "kinds": [
+        "type_burst",
+        "chrome",
+        "horizon",
+        "gauge",
+        "road_grid",
+        "chrome",
+        "horizon",
+        "type_burst"
+      ],
+      "palette_hint": [
+        "cold_steel",
+        "monochrome_silver",
+        "teal_orange"
+      ],
+      "type": {
+        "display": "neo_grotesk",
+        "tracking": 2,
+        "case": "upper"
+      },
+      "motion": {
+        "pool": [
+          "slow_push",
+          "orbit_sim",
+          "macro_drift",
+          "speed_ramp"
+        ],
+        "transition_pool": [
+          "hard",
+          "match_shape",
+          "dip_color"
+        ]
+      },
+      "grade": {
+        "contrast": 1.08,
+        "saturation": 0.88,
+        "brightness": 0.0,
+        "gamma": 1.0
+      },
+      "hook": [
+        "用一张几乎静默的材质特写开局，在 0.5 秒内突然加速",
+        "让金属高光沿着一条斜线扫过画面"
+      ],
+      "pitfalls": [
+        "磨皮式降噪让金属失去质感",
+        "装饰字重超过三种",
+        "慢镜头缺少动作峰值"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 8.2,
+        "spring_cycles": 0.86,
+        "spring_amplitude": 0.5,
+        "camera_gain": 0.62,
+        "ambient_drift": 0.02
+      }
+    },
+    "sunset_roadfilm": {
+      "label": "落日公路 · 暖调电影",
+      "en": "Sunset Roadfilm",
+      "family": "automotive",
+      "thesis": "把驾驶写成自由：琥珀色逆光、长焦压缩、风声与引擎声留白，快慢交替而不是一路狂剪。",
+      "energy": 0.68,
+      "default_color": "sunset_amber",
+      "default_edit": "speed_ramp",
+      "default_audience": "young_professionals",
+      "bpm": 96,
+      "mood": "warm_cinematic",
+      "kinds": [
+        "horizon",
+        "streaks",
+        "road_grid",
+        "film_bloom",
+        "horizon",
+        "type_burst",
+        "horizon"
+      ],
+      "palette_hint": [
+        "sunset_amber",
+        "warm_kodak",
+        "teal_orange"
+      ],
+      "type": {
+        "display": "editorial_serif",
+        "tracking": 0,
+        "case": "title"
+      },
+      "motion": {
+        "pool": [
+          "slow_push",
+          "lateral_track",
+          "speed_ramp",
+          "pull_out"
+        ],
+        "transition_pool": [
+          "hard",
+          "light_leak",
+          "dissolve"
+        ]
+      },
+      "grade": {
+        "contrast": 1.06,
+        "saturation": 1.06,
+        "brightness": 0.01,
+        "gamma": 1.0
+      },
+      "hook": [
+        "先给耳朵一声风或引擎，再让第一束夕阳切入",
+        "用前进方向的运动把观众带入公路"
+      ],
+      "pitfalls": [
+        "橙色滤镜铺满全片",
+        "BGM 压过环境声",
+        "所有镜头都一样慢"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 7.4,
+        "spring_cycles": 0.92,
+        "spring_amplitude": 0.6,
+        "camera_gain": 0.72,
+        "ambient_drift": 0.035
+      }
+    },
+    "film_diary": {
+      "label": "胶片私语 · 情绪日记",
+      "en": "Film Diary",
+      "family": "emotional",
+      "thesis": "让日常拥有被珍惜的重量：轻微失焦、颗粒、呼吸感留白，字幕像心里没说出口的一句话。",
+      "energy": 0.38,
+      "default_color": "warm_kodak",
+      "default_edit": "cinematic_story",
+      "default_audience": "gen_z_aesthetic",
+      "bpm": 84,
+      "mood": "warm_emotional",
+      "kinds": [
+        "film_bloom",
+        "bokeh",
+        "paper_ink",
+        "light_leak",
+        "bokeh",
+        "film_bloom",
+        "type_burst"
+      ],
+      "palette_hint": [
+        "warm_kodak",
+        "muted_sage",
+        "pastel_dream"
+      ],
+      "type": {
+        "display": "editorial_serif",
+        "tracking": 0,
+        "case": "title"
+      },
+      "motion": {
+        "pool": [
+          "slow_push",
+          "handheld_drift",
+          "pull_out",
+          "rack_focus_sim"
+        ],
+        "transition_pool": [
+          "dissolve",
+          "light_leak",
+          "hard"
+        ]
+      },
+      "grade": {
+        "contrast": 1.03,
+        "saturation": 0.94,
+        "brightness": 0.012,
+        "gamma": 1.02
+      },
+      "hook": [
+        "第一句字幕只说半句话，让画面补完情绪",
+        "用可辨认的生活细节替代空泛的风景大景"
+      ],
+      "pitfalls": [
+        "金句堆满画面",
+        "假颗粒过重产生脏感",
+        "每镜都慢到没有信息变化"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 5.8,
+        "spring_cycles": 0.86,
+        "spring_amplitude": 0.55,
+        "camera_gain": 0.55,
+        "ambient_drift": 0.055
+      }
+    },
+    "dreamcore_soft": {
+      "label": "梦核柔光 · 超现实审美",
+      "en": "Dreamcore Soft",
+      "family": "emotional",
+      "thesis": "熟悉与陌生同时出现：柔焦光晕、低对比粉彩、尺度错位的超现实物件，用安静制造记忆点。",
+      "energy": 0.48,
+      "default_color": "pastel_dream",
+      "default_edit": "surreal_ai_montage",
+      "default_audience": "gen_z_aesthetic",
+      "bpm": 88,
+      "mood": "dreamy",
+      "kinds": [
+        "film_bloom",
+        "bokeh",
+        "chrome",
+        "light_leak",
+        "film_bloom",
+        "type_burst",
+        "bokeh"
+      ],
+      "palette_hint": [
+        "pastel_dream",
+        "warm_kodak",
+        "neon_noir"
+      ],
+      "type": {
+        "display": "editorial_serif",
+        "tracking": 1,
+        "case": "title"
+      },
+      "motion": {
+        "pool": [
+          "float",
+          "slow_push",
+          "orbit_sim",
+          "rack_focus_sim"
+        ],
+        "transition_pool": [
+          "dissolve",
+          "light_leak",
+          "match_shape"
+        ]
+      },
+      "grade": {
+        "contrast": 0.96,
+        "saturation": 0.96,
+        "brightness": 0.03,
+        "gamma": 1.04
+      },
+      "hook": [
+        "第一帧像一张记得却不真实的照片",
+        "让一个尺度不合常理的物件占据画面中心"
+      ],
+      "pitfalls": [
+        "只堆滤镜没有视觉母题",
+        "低对比导致主体消失",
+        "AI 物体跨镜不一致"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 5.4,
+        "spring_cycles": 0.82,
+        "spring_amplitude": 0.62,
+        "camera_gain": 0.48,
+        "ambient_drift": 0.07
+      }
+    },
+    "ink_poetry": {
+      "label": "东方留白 · 水墨诗行",
+      "en": "Ink Poetry",
+      "family": "emotional",
+      "thesis": "以少胜多：大面积呼吸空间、墨色层层洇开、一点朱砂定神，剪辑像写书法一样有提按。",
+      "energy": 0.32,
+      "default_color": "ink_red",
+      "default_edit": "cinematic_story",
+      "default_audience": "young_professionals",
+      "bpm": 76,
+      "mood": "zen",
+      "kinds": [
+        "paper_ink",
+        "film_bloom",
+        "paper_ink",
+        "bokeh",
+        "paper_ink",
+        "type_burst",
+        "paper_ink"
+      ],
+      "palette_hint": [
+        "ink_red",
+        "muted_sage",
+        "monochrome_silver"
+      ],
+      "type": {
+        "display": "editorial_serif",
+        "tracking": 3,
+        "case": "title"
+      },
+      "motion": {
+        "pool": [
+          "ink_reveal",
+          "slow_push",
+          "float",
+          "pull_out"
+        ],
+        "transition_pool": [
+          "dissolve",
+          "ink_bleed",
+          "hard"
+        ]
+      },
+      "grade": {
+        "contrast": 1.05,
+        "saturation": 0.82,
+        "brightness": 0.018,
+        "gamma": 1.02
+      },
+      "hook": [
+        "先留白半秒，让一点墨或一声环境音建立期待",
+        "用竖排或大字距字幕形成东方节奏"
+      ],
+      "pitfalls": [
+        "伪古风符号堆砌",
+        "字体过于花哨影响识读",
+        "低饱和度让肤色和食物发灰"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 7.8,
+        "spring_cycles": 0.78,
+        "spring_amplitude": 0.38,
+        "camera_gain": 0.42,
+        "ambient_drift": 0.025
+      }
+    },
+    "kinetic_swiss": {
+      "label": "瑞士动能 · 排版炫技",
+      "en": "Kinetic Swiss",
+      "family": "flex",
+      "thesis": "把信息当成主角：严格网格、巨大字号、强烈对齐与刻意破坏，让文字运动本身成为特效。",
+      "energy": 0.86,
+      "default_color": "ink_red",
+      "default_edit": "kinetic_type",
+      "default_audience": "tech_early_adopters",
+      "bpm": 120,
+      "mood": "kinetic",
+      "kinds": [
+        "type_burst",
+        "swiss_grid",
+        "type_burst",
+        "chrome",
+        "swiss_grid",
+        "type_burst",
+        "gauge",
+        "type_burst"
+      ],
+      "palette_hint": [
+        "ink_red",
+        "monochrome_silver",
+        "neon_noir"
+      ],
+      "type": {
+        "display": "neo_grotesk",
+        "tracking": -2,
+        "case": "upper"
+      },
+      "motion": {
+        "pool": [
+          "mask_slide",
+          "push_in",
+          "whip_settle",
+          "scale_snap"
+        ],
+        "transition_pool": [
+          "hard",
+          "match_shape",
+          "flash"
+        ]
+      },
+      "grade": {
+        "contrast": 1.09,
+        "saturation": 1.0,
+        "brightness": 0.0,
+        "gamma": 1.0
+      },
+      "hook": [
+        "第一帧就是完整大标题，下一帧切掉一半迫使观众读下去",
+        "用节拍逐词出现，每个词只占一两个重拍"
+      ],
+      "pitfalls": [
+        "字体很多但层级为零",
+        "动效旋转入场显得模板化",
+        "字幕只剩装饰不能读"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 7.2,
+        "spring_cycles": 1.08,
+        "spring_amplitude": 0.72,
+        "camera_gain": 0.86,
+        "ambient_drift": 0.02
+      }
+    },
+    "y2k_chrome": {
+      "label": "Y2K 液态金属 · 未来炫技",
+      "en": "Y2K Liquid Chrome",
+      "family": "flex",
+      "thesis": "把镀铬、流体变形和早期数字审美重新抛光：高反射、冷紫青、圆润未来感与突然的硬切形成张力。",
+      "energy": 0.88,
+      "default_color": "neon_noir",
+      "default_edit": "kinetic_type",
+      "default_audience": "gen_z_aesthetic",
+      "bpm": 124,
+      "mood": "high_energy",
+      "kinds": [
+        "chrome",
+        "type_burst",
+        "streaks",
+        "chrome",
+        "swiss_grid",
+        "chrome",
+        "gauge",
+        "type_burst"
+      ],
+      "palette_hint": [
+        "neon_noir",
+        "pastel_dream",
+        "monochrome_silver"
+      ],
+      "type": {
+        "display": "neo_grotesk",
+        "tracking": -1,
+        "case": "upper"
+      },
+      "motion": {
+        "pool": [
+          "orbit_sim",
+          "scale_snap",
+          "mask_slide",
+          "float"
+        ],
+        "transition_pool": [
+          "hard",
+          "flash",
+          "match_shape"
+        ]
+      },
+      "grade": {
+        "contrast": 1.08,
+        "saturation": 1.1,
+        "brightness": -0.005,
+        "gamma": 0.98
+      },
+      "hook": [
+        "让液态金属 Logo 在第一拍完成一次形变",
+        "用极近反光特写制造猜物体的两秒悬念"
+      ],
+      "pitfalls": [
+        "高光溢出丢失形状",
+        "所有材质都像塑料",
+        "复古元素没有现代排版压住"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 6.1,
+        "spring_cycles": 1.1,
+        "spring_amplitude": 0.9,
+        "camera_gain": 1.05,
+        "ambient_drift": 0.06
+      }
+    },
+    "tech_launch": {
+      "label": "科技发布 · 极简未来",
+      "en": "Tech Launch",
+      "family": "brand",
+      "thesis": "用干净的暗场、精确的发光边和逐层揭示，让复杂技术只剩一个清楚、可信、想拥有的利益点。",
+      "energy": 0.64,
+      "default_color": "cold_steel",
+      "default_edit": "kinetic_type",
+      "default_audience": "tech_early_adopters",
+      "bpm": 112,
+      "mood": "sleek",
+      "kinds": [
+        "swiss_grid",
+        "chrome",
+        "gauge",
+        "type_burst",
+        "road_grid",
+        "chrome",
+        "type_burst"
+      ],
+      "palette_hint": [
+        "cold_steel",
+        "ink_red",
+        "black_gold"
+      ],
+      "type": {
+        "display": "neo_grotesk",
+        "tracking": 0,
+        "case": "title"
+      },
+      "motion": {
+        "pool": [
+          "slow_push",
+          "orbit_sim",
+          "mask_slide",
+          "scale_snap"
+        ],
+        "transition_pool": [
+          "hard",
+          "dip_color",
+          "match_shape"
+        ]
+      },
+      "grade": {
+        "contrast": 1.07,
+        "saturation": 0.96,
+        "brightness": 0.002,
+        "gamma": 1.0
+      },
+      "hook": [
+        "先展示结果，再揭示造成结果的微小结构",
+        "用一个具体数字替代三个抽象形容词"
+      ],
+      "pitfalls": [
+        "参数没有视觉证据",
+        "无意义粒子遮挡产品",
+        "英文占位词冒充科技感"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 8.0,
+        "spring_cycles": 0.92,
+        "spring_amplitude": 0.48,
+        "camera_gain": 0.62,
+        "ambient_drift": 0.02
+      }
+    },
+    "brutal_collage": {
+      "label": "粗野拼贴 · 故障实验",
+      "en": "Brutal Collage",
+      "family": "flex",
+      "thesis": "故意打破秩序再在节拍上重建：纸张撕裂、粗字、错版色、故障切片，用受控的混乱造成高记忆度。",
+      "energy": 0.9,
+      "default_color": "ink_red",
+      "default_edit": "beat_fastcut",
+      "default_audience": "gen_z_aesthetic",
+      "bpm": 132,
+      "mood": "high_energy",
+      "kinds": [
+        "swiss_grid",
+        "type_burst",
+        "streaks",
+        "chrome",
+        "swiss_grid",
+        "road_grid",
+        "type_burst",
+        "gauge"
+      ],
+      "palette_hint": [
+        "ink_red",
+        "neon_noir",
+        "monochrome_silver"
+      ],
+      "type": {
+        "display": "condensed_bold",
+        "tracking": -1,
+        "case": "upper"
+      },
+      "motion": {
+        "pool": [
+          "shake_snap",
+          "whip_settle",
+          "scale_snap",
+          "mask_slide"
+        ],
+        "transition_pool": [
+          "hard",
+          "glitch_cut",
+          "flash"
+        ]
+      },
+      "grade": {
+        "contrast": 1.16,
+        "saturation": 1.02,
+        "brightness": -0.008,
+        "gamma": 0.96
+      },
+      "hook": [
+        "第一拍让标题错位半格，第二拍归位",
+        "用低分辨率素材与极清晰大字形成材质冲突"
+      ],
+      "pitfalls": [
+        "读取困难",
+        "频闪不适",
+        "只有噪声没有节奏结构"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 6.0,
+        "spring_cycles": 1.15,
+        "spring_amplitude": 0.95,
+        "camera_gain": 1.1,
+        "ambient_drift": 0.065
+      }
+    },
+    "luxury_blackgold": {
+      "label": "黑金静奢 · 品牌情绪片",
+      "en": "Black Gold",
+      "family": "brand",
+      "thesis": "真正的奢华来自节制：大面积深黑、克制的金属暖光、慢而准的运动，每一处留白都在声明价值。",
+      "energy": 0.42,
+      "default_color": "black_gold",
+      "default_edit": "cinematic_story",
+      "default_audience": "luxury_buyers",
+      "bpm": 92,
+      "mood": "sleek",
+      "kinds": [
+        "black_velvet",
+        "black_gold_lines",
+        "chrome",
+        "black_velvet",
+        "film_bloom",
+        "black_gold_lines",
+        "type_burst"
+      ],
+      "palette_hint": [
+        "black_gold",
+        "muted_sage",
+        "warm_kodak"
+      ],
+      "type": {
+        "display": "editorial_serif",
+        "tracking": 2,
+        "case": "title"
+      },
+      "motion": {
+        "pool": [
+          "slow_push",
+          "orbit_sim",
+          "pull_out",
+          "lateral_track"
+        ],
+        "transition_pool": [
+          "dissolve",
+          "dip_color",
+          "hard"
+        ]
+      },
+      "grade": {
+        "contrast": 1.09,
+        "saturation": 0.84,
+        "brightness": -0.012,
+        "gamma": 0.98
+      },
+      "hook": [
+        "用几乎看不见的黑场和一丝金属高光建立质感",
+        "让一个微小动作完成完整因果，而不是堆砌产品参数"
+      ],
+      "pitfalls": [
+        "暗部被压成死黑",
+        "金色使用面积过大",
+        "慢镜头没有信息递进"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 8.5,
+        "spring_cycles": 0.84,
+        "spring_amplitude": 0.42,
+        "camera_gain": 0.45,
+        "ambient_drift": 0.018
+      }
+    },
+    "sport_pulse": {
+      "label": "运动脉冲 · 高能卡点",
+      "en": "Sport Pulse",
+      "family": "automotive",
+      "thesis": "把每一拍都变成一次身体反应：快速推近、冲击重拍、速度数字递增、最后在最短的静止里释放。",
+      "energy": 0.97,
+      "default_color": "teal_orange",
+      "default_edit": "beat_fastcut",
+      "default_audience": "mass_short_video",
+      "bpm": 140,
+      "mood": "high_energy",
+      "kinds": [
+        "streaks",
+        "gauge",
+        "road_grid",
+        "type_burst",
+        "gauge",
+        "streaks",
+        "road_grid",
+        "horizon",
+        "type_burst"
+      ],
+      "palette_hint": [
+        "teal_orange",
+        "neon_noir",
+        "ink_red"
+      ],
+      "type": {
+        "display": "condensed_bold",
+        "tracking": -1,
+        "case": "upper"
+      },
+      "motion": {
+        "pool": [
+          "whip_settle",
+          "speed_ramp",
+          "push_in",
+          "shake_snap"
+        ],
+        "transition_pool": [
+          "hard",
+          "flash",
+          "whip"
+        ]
+      },
+      "grade": {
+        "contrast": 1.13,
+        "saturation": 1.08,
+        "brightness": -0.01,
+        "gamma": 0.97
+      },
+      "hook": [
+        "0.0 秒直接给峰值动作和第一记重音",
+        "每 4 拍安排一次更大的视觉或声音升级"
+      ],
+      "pitfalls": [
+        "从头到尾同一强度导致听觉疲劳",
+        "切点只追音乐却忽略动作连贯",
+        "标题闪得过快无法读"
+      ],
+      "motion_tokens": {
+        "enter": "emphasized_decelerate",
+        "exit": "emphasized_accelerate",
+        "spring_damping": 6.2,
+        "spring_cycles": 1.12,
+        "spring_amplitude": 0.92,
+        "camera_gain": 1.15,
+        "ambient_drift": 0.055
+      }
+    }
+  },
+  "palettes": {
+    "neon_noir": {
+      "label": "霓虹夜行",
+      "en": "Neon Noir",
+      "description": "近黑海军蓝压住品红与电光青，只让高光发光。",
+      "swatches": [
+        "#070812",
+        "#151A36",
+        "#34E7FF",
+        "#FF2D8D",
+        "#FFB86B"
+      ],
+      "grade": {
+        "contrast": 1.12,
+        "saturation": 1.1,
+        "brightness": -0.018,
+        "gamma": 0.97,
+        "balance": {
+          "shadows": [
+            0.0,
+            -0.05,
+            0.12
+          ],
+          "mids": [
+            0.0,
+            0.0,
+            0.04
+          ],
+          "highlights": [
+            0.07,
+            -0.02,
+            0.015
+          ]
+        },
+        "vignette": 0.34,
+        "grain": 5,
+        "finishing": {
+          "bloom": 0.22,
+          "halation": 0.075,
+          "softness": 0.0
+        }
+      },
+      "roles": {
+        "ground": "#070812",
+        "atmosphere": "#151A36",
+        "primary": "#34E7FF",
+        "accent": "#FF8A4C",
+        "highlight": "#FFF3E8",
+        "support": "#FF2D8D"
+      }
+    },
+    "teal_orange": {
+      "label": "青橙大片",
+      "en": "Teal & Orange",
+      "description": "冷阴影托住暖肤色与暖金属，商业电影感最稳妥的对比。",
+      "swatches": [
+        "#061821",
+        "#0B5965",
+        "#F28B45",
+        "#FFD19A",
+        "#F9F1E7"
+      ],
+      "grade": {
+        "contrast": 1.1,
+        "saturation": 1.06,
+        "brightness": 0.0,
+        "gamma": 1.0,
+        "balance": {
+          "shadows": [
+            -0.06,
+            0.02,
+            0.08
+          ],
+          "mids": [
+            -0.02,
+            0.015,
+            0.0
+          ],
+          "highlights": [
+            0.08,
+            0.025,
+            -0.035
+          ]
+        },
+        "vignette": 0.25,
+        "grain": 3,
+        "finishing": {
+          "bloom": 0.16,
+          "halation": 0.18,
+          "softness": 0.0
+        }
+      },
+      "roles": {
+        "ground": "#061821",
+        "atmosphere": "#0B4350",
+        "primary": "#2EB8CF",
+        "accent": "#F28B45",
+        "highlight": "#FFE2B8",
+        "support": "#0B7F91"
+      }
+    },
+    "cold_steel": {
+      "label": "冷钢银蓝",
+      "en": "Cold Steel",
+      "description": "钛灰、冷白与一点信号蓝，干净、准确、有工业精度。",
+      "swatches": [
+        "#071018",
+        "#162B3A",
+        "#8FA9B8",
+        "#E8F1F4",
+        "#3D8CFF"
+      ],
+      "grade": {
+        "contrast": 1.08,
+        "saturation": 0.9,
+        "brightness": 0.0,
+        "gamma": 1.0,
+        "balance": {
+          "shadows": [
+            -0.05,
+            0.0,
+            0.08
+          ],
+          "mids": [
+            -0.02,
+            0.0,
+            0.03
+          ],
+          "highlights": [
+            0.0,
+            0.025,
+            0.045
+          ]
+        },
+        "vignette": 0.2,
+        "grain": 2,
+        "finishing": {
+          "bloom": 0.09,
+          "halation": 0.05,
+          "softness": 0.0
+        }
+      },
+      "roles": {
+        "ground": "#071018",
+        "atmosphere": "#162B3A",
+        "primary": "#8FA9B8",
+        "accent": "#3D8CFF",
+        "highlight": "#F0F7FA",
+        "support": "#5F7F91"
+      }
+    },
+    "warm_kodak": {
+      "label": "柯达暖金",
+      "en": "Warm Kodak",
+      "description": "奶油高光、蜜糖肤色、轻微偏绿的暗部，像晒过的旧照片。",
+      "swatches": [
+        "#21130E",
+        "#6A3F2A",
+        "#E5A35C",
+        "#F7DDAF",
+        "#637B62"
+      ],
+      "grade": {
+        "contrast": 1.04,
+        "saturation": 0.96,
+        "brightness": 0.014,
+        "gamma": 1.025,
+        "balance": {
+          "shadows": [
+            0.03,
+            0.01,
+            -0.045
+          ],
+          "mids": [
+            0.055,
+            0.02,
+            -0.025
+          ],
+          "highlights": [
+            0.06,
+            0.025,
+            -0.04
+          ]
+        },
+        "vignette": 0.18,
+        "grain": 7,
+        "finishing": {
+          "bloom": 0.14,
+          "halation": 0.24,
+          "softness": 0.07
+        }
+      },
+      "roles": {
+        "ground": "#21130E",
+        "atmosphere": "#3E2A20",
+        "primary": "#E5A35C",
+        "accent": "#D97757",
+        "highlight": "#FFEBCB",
+        "support": "#637B62"
+      }
+    },
+    "black_gold": {
+      "label": "黑金静奢",
+      "en": "Black Gold",
+      "description": "墨黑、暖金与象牙白，高光少而贵。",
+      "swatches": [
+        "#080706",
+        "#1A1510",
+        "#9A7138",
+        "#E8C98A",
+        "#F4EFE5"
+      ],
+      "grade": {
+        "contrast": 1.1,
+        "saturation": 0.86,
+        "brightness": -0.012,
+        "gamma": 0.98,
+        "balance": {
+          "shadows": [
+            0.015,
+            0.0,
+            -0.035
+          ],
+          "mids": [
+            0.035,
+            0.015,
+            -0.035
+          ],
+          "highlights": [
+            0.075,
+            0.035,
+            -0.05
+          ]
+        },
+        "vignette": 0.3,
+        "grain": 3,
+        "finishing": {
+          "bloom": 0.085,
+          "halation": 0.06,
+          "softness": 0.0
+        }
+      },
+      "roles": {
+        "ground": "#080706",
+        "atmosphere": "#1A1510",
+        "primary": "#9A7138",
+        "accent": "#E8C98A",
+        "highlight": "#F8F0DE",
+        "support": "#5A1F2D"
+      }
+    },
+    "pastel_dream": {
+      "label": "粉彩梦核",
+      "en": "Pastel Dream",
+      "description": "雾粉、淡紫与薄荷蓝，高光柔软，暗部仍保留颜色。",
+      "swatches": [
+        "#1B1830",
+        "#7766A8",
+        "#FFB6D9",
+        "#A8E8E3",
+        "#FFF1D6"
+      ],
+      "grade": {
+        "contrast": 0.96,
+        "saturation": 0.94,
+        "brightness": 0.035,
+        "gamma": 1.04,
+        "balance": {
+          "shadows": [
+            0.04,
+            -0.02,
+            0.08
+          ],
+          "mids": [
+            0.035,
+            -0.01,
+            0.045
+          ],
+          "highlights": [
+            0.02,
+            0.015,
+            0.035
+          ]
+        },
+        "vignette": 0.08,
+        "grain": 4,
+        "finishing": {
+          "bloom": 0.2,
+          "halation": 0.14,
+          "softness": 0.1
+        }
+      },
+      "roles": {
+        "ground": "#1B1830",
+        "atmosphere": "#4D447F",
+        "primary": "#FFB6D9",
+        "accent": "#A8E8E3",
+        "highlight": "#FFF5E4",
+        "support": "#C8B6E2"
+      }
+    },
+    "muted_sage": {
+      "label": "灰绿莫兰迪",
+      "en": "Muted Sage",
+      "description": "燕麦、鼠尾草绿与烟灰棕，低饱和但有层次。",
+      "swatches": [
+        "#1C211D",
+        "#53685A",
+        "#B8C4A9",
+        "#E6D8BD",
+        "#9A6F58"
+      ],
+      "grade": {
+        "contrast": 0.99,
+        "saturation": 0.82,
+        "brightness": 0.02,
+        "gamma": 1.025,
+        "balance": {
+          "shadows": [
+            -0.015,
+            0.025,
+            0.0
+          ],
+          "mids": [
+            0.005,
+            0.025,
+            -0.015
+          ],
+          "highlights": [
+            0.025,
+            0.015,
+            -0.035
+          ]
+        },
+        "vignette": 0.12,
+        "grain": 5,
+        "finishing": {
+          "bloom": 0.1,
+          "halation": 0.08,
+          "softness": 0.05
+        }
+      },
+      "roles": {
+        "ground": "#1C211D",
+        "atmosphere": "#34483E",
+        "primary": "#B8C4A9",
+        "accent": "#9A6F58",
+        "highlight": "#F1E5CE",
+        "support": "#53685A"
+      }
+    },
+    "ink_red": {
+      "label": "宣纸朱砂",
+      "en": "Ink & Cinnabar",
+      "description": "暖宣纸白、墨黑、一记朱砂红，其余颜色全部退场。",
+      "swatches": [
+        "#11100E",
+        "#282723",
+        "#D9D1BD",
+        "#F2EBDD",
+        "#C63A2F"
+      ],
+      "grade": {
+        "contrast": 1.055,
+        "saturation": 0.8,
+        "brightness": 0.018,
+        "gamma": 1.02,
+        "balance": {
+          "shadows": [
+            0.01,
+            0.0,
+            -0.02
+          ],
+          "mids": [
+            0.025,
+            0.01,
+            -0.025
+          ],
+          "highlights": [
+            0.02,
+            0.012,
+            -0.035
+          ]
+        },
+        "vignette": 0.08,
+        "grain": 3,
+        "finishing": {
+          "bloom": 0.055,
+          "halation": 0.0,
+          "softness": 0.02
+        }
+      },
+      "roles": {
+        "ground": "#11100E",
+        "atmosphere": "#282723",
+        "primary": "#6F8D85",
+        "accent": "#C63A2F",
+        "highlight": "#F4EEE0",
+        "support": "#D9D1BD"
+      }
+    },
+    "monochrome_silver": {
+      "label": "银盐黑白",
+      "en": "Silver Monochrome",
+      "description": "全片黑白，只用亮度、反光与颗粒组织层次。",
+      "swatches": [
+        "#050505",
+        "#282828",
+        "#777777",
+        "#D2D2D2",
+        "#F5F5F2"
+      ],
+      "grade": {
+        "contrast": 1.08,
+        "saturation": 0,
+        "brightness": 0,
+        "gamma": 1,
+        "mono": true,
+        "balance": {},
+        "vignette": 0.22,
+        "grain": 8,
+        "finishing": {
+          "bloom": 0.1,
+          "halation": 0.0,
+          "softness": 0.04
+        }
+      },
+      "roles": {
+        "ground": "#050505",
+        "atmosphere": "#282828",
+        "primary": "#A7AFB3",
+        "accent": "#D9DEE0",
+        "highlight": "#FAF9F4",
+        "support": "#555B60"
+      }
+    },
+    "sunset_amber": {
+      "label": "落日琥珀",
+      "en": "Sunset Amber",
+      "description": "蜜橙高光、紫棕阴影与奶油白，暖而不糊。",
+      "swatches": [
+        "#21121A",
+        "#733B38",
+        "#F38A47",
+        "#FFD38A",
+        "#FFF1CF"
+      ],
+      "grade": {
+        "contrast": 1.065,
+        "saturation": 1.06,
+        "brightness": 0.01,
+        "gamma": 1.005,
+        "balance": {
+          "shadows": [
+            0.035,
+            -0.005,
+            0.035
+          ],
+          "mids": [
+            0.055,
+            0.012,
+            -0.02
+          ],
+          "highlights": [
+            0.08,
+            0.03,
+            -0.045
+          ]
+        },
+        "vignette": 0.22,
+        "grain": 4,
+        "finishing": {
+          "bloom": 0.17,
+          "halation": 0.25,
+          "softness": 0.06
+        }
+      },
+      "roles": {
+        "ground": "#21121A",
+        "atmosphere": "#522B35",
+        "primary": "#FFB86B",
+        "accent": "#F38A47",
+        "highlight": "#FFF1CF",
+        "support": "#FFD38A"
+      }
+    }
+  },
+  "audiences": {
+    "car_enthusiasts": {
+      "label": "汽车/速度爱好者",
+      "need": "机械细节、声浪、性能感与懂行梗",
+      "tone": "果断、硬朗、少解释",
+      "density_bias": 0.12,
+      "copy": "动词短句、数字、车型细节；把最性感的特写放在重拍。",
+      "avoid": "空泛生活方式摆拍"
+    },
+    "gen_z_aesthetic": {
+      "label": "Z 世代审美人群",
+      "need": "第一眼氛围、身份表达、可截图瞬间",
+      "tone": "松弛、诗意、有态度",
+      "density_bias": 0.05,
+      "copy": "短句与留白并用，允许一句话只出现关键词。",
+      "avoid": "说教、陈旧热梗、过度解释"
+    },
+    "young_professionals": {
+      "label": "都市青年/职场人",
+      "need": "理想生活的投射、逃离感、秩序与自由的反差",
+      "tone": "克制、有余韵",
+      "density_bias": -0.06,
+      "copy": "从一个具体处境切入，再给情绪出口。",
+      "avoid": "悬浮成功学"
+    },
+    "luxury_buyers": {
+      "label": "高净值/品质人群",
+      "need": "材质、工艺、稀缺性和被理解的品位",
+      "tone": "从容、准确、不吆喝",
+      "density_bias": -0.18,
+      "copy": "用工艺事实与感官细节说话，一个画面只讲一个价值。",
+      "avoid": "大金字、促销口吻、堆参数"
+    },
+    "tech_early_adopters": {
+      "label": "科技尝鲜者",
+      "need": "原理可视化、真实提升、可验证的细节",
+      "tone": "清晰、聪明、有未来感",
+      "density_bias": 0.02,
+      "copy": "每 3-5 秒给一个具体信息增量，数字必须有画面证据。",
+      "avoid": "只有粒子和英文术语"
+    },
+    "brand_marketers": {
+      "label": "品牌/市场决策者",
+      "need": "统一调性、明确记忆点、可延展的视觉资产",
+      "tone": "有策略但不公文",
+      "density_bias": -0.04,
+      "copy": "把品牌主张翻译成一个可视化动作或母题。",
+      "avoid": "口号与画面各说各话"
+    },
+    "mass_short_video": {
+      "label": "大众短视频用户",
+      "need": "零门槛看懂、即时爽点、可转发的一句话",
+      "tone": "直接、鲜活、有情绪",
+      "density_bias": 0.12,
+      "copy": "前 1 秒说清看点，字幕短、动词多、少术语。",
+      "avoid": "长铺垫、信息过密"
+    },
+    "urban_lifestyle": {
+      "label": "都市生活/审美人群",
+      "need": "共鸣场景、精致日常、可保存的灵感",
+      "tone": "温柔、有洞察",
+      "density_bias": -0.05,
+      "copy": "从人人都经历过的小动作写到更大的情绪。",
+      "avoid": "刻板性别标签与虚假精致"
+    }
+  },
+  "edits": {
+    "beat_fastcut": {
+      "label": "重拍快切 · Beat Sync",
+      "thesis": "切点服务重拍与动作峰值，密度有起伏而非一路加速。",
+      "hook": [
+        1,
+        1,
+        2
+      ],
+      "build": [
+        2,
+        2,
+        2
+      ],
+      "peak": [
+        1,
+        1,
+        2,
+        1,
+        1,
+        2
+      ],
+      "payoff": [
+        4,
+        2,
+        2
+      ],
+      "unit": "beat",
+      "transitions": [
+        "hard",
+        "hard",
+        "hard",
+        "flash",
+        "whip"
+      ],
+      "max_overlays": 3
+    },
+    "speed_ramp": {
+      "label": "变速流畅 · Speed Ramp",
+      "thesis": "在动作峰值前放慢、越过峰值后加速回拍，用速度曲线制造呼吸。",
+      "hook": [
+        2,
+        2
+      ],
+      "build": [
+        4,
+        2,
+        4
+      ],
+      "peak": [
+        2,
+        1,
+        1,
+        4
+      ],
+      "payoff": [
+        4,
+        4
+      ],
+      "unit": "beat",
+      "transitions": [
+        "hard",
+        "whip",
+        "dip_color",
+        "match_shape"
+      ],
+      "max_overlays": 2
+    },
+    "match_cut": {
+      "label": "匹配剪辑 · Match Cut",
+      "thesis": "利用形状、方向、色彩或动作把两个镜头无缝焊接，转场本身就是巧思。",
+      "hook": [
+        2,
+        2,
+        2
+      ],
+      "build": [
+        4,
+        4,
+        2,
+        2
+      ],
+      "peak": [
+        2,
+        2,
+        4
+      ],
+      "payoff": [
+        4,
+        4
+      ],
+      "unit": "beat",
+      "transitions": [
+        "match_shape",
+        "match_shape",
+        "hard",
+        "flash"
+      ],
+      "max_overlays": 2
+    },
+    "cinematic_story": {
+      "label": "电影叙事 · 情绪递进",
+      "thesis": "用镜头内部的运动和信息变化维持注意力，让每个切点有心理动机。",
+      "hook": [
+        4,
+        4
+      ],
+      "build": [
+        8,
+        8,
+        4,
+        4
+      ],
+      "peak": [
+        4,
+        4,
+        2,
+        2,
+        4
+      ],
+      "payoff": [
+        8,
+        8
+      ],
+      "unit": "beat",
+      "transitions": [
+        "hard",
+        "dissolve",
+        "light_leak",
+        "hard"
+      ],
+      "max_overlays": 2
+    },
+    "kinetic_type": {
+      "label": "动能排版 · Kinetic Type",
+      "thesis": "词是画面主角，字重、位移、遮罩和负空间都跟着语义与节拍变化。",
+      "hook": [
+        1,
+        1,
+        2
+      ],
+      "build": [
+        2,
+        2,
+        1,
+        1
+      ],
+      "peak": [
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "payoff": [
+        4,
+        2
+      ],
+      "unit": "beat",
+      "transitions": [
+        "hard",
+        "hard",
+        "match_shape",
+        "flash"
+      ],
+      "max_overlays": 5
+    },
+    "surreal_ai_montage": {
+      "label": "超现实意象蒙太奇",
+      "thesis": "用同一个视觉母题跨界变形，把不可能的画面连成可感知的情绪逻辑。",
+      "hook": [
+        2,
+        2
+      ],
+      "build": [
+        4,
+        4,
+        4
+      ],
+      "peak": [
+        2,
+        2,
+        2,
+        4
+      ],
+      "payoff": [
+        4,
+        4
+      ],
+      "unit": "beat",
+      "transitions": [
+        "match_shape",
+        "light_leak",
+        "dissolve",
+        "flash"
+      ],
+      "max_overlays": 2
+    },
+    "asmr_detail": {
+      "label": "细节 ASMR · 感官特写",
+      "thesis": "放大材质、声音和微动作，让观众先产生触觉联想再注意产品。",
+      "hook": [
+        2,
+        2,
+        2
+      ],
+      "build": [
+        4,
+        2,
+        4,
+        2
+      ],
+      "peak": [
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "payoff": [
+        6,
+        2
+      ],
+      "unit": "beat",
+      "transitions": [
+        "hard",
+        "match_shape",
+        "dip_color"
+      ],
+      "max_overlays": 2
+    },
+    "vlog_diary": {
+      "label": "日记蒙太奇 · 呼吸感",
+      "thesis": "保留生活噪音与不完美，用重复动作、空镜和短句形成私密节奏。",
+      "hook": [
+        4,
+        2,
+        2
+      ],
+      "build": [
+        4,
+        4,
+        2,
+        2
+      ],
+      "peak": [
+        2,
+        2,
+        4
+      ],
+      "payoff": [
+        4,
+        4
+      ],
+      "unit": "beat",
+      "transitions": [
+        "hard",
+        "dissolve",
+        "light_leak"
+      ],
+      "max_overlays": 2
+    }
+  }
+}

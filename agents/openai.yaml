@@ -1,0 +1,9 @@
+interface:
+  display_name: "KineLoom"
+  short_description: "六问捕捉创意，自动导演、剪辑、混音、质检并交付有美感的视频"
+  icon_small: "./assets/icon.svg"
+  icon_large: "./assets/icon.svg"
+  brand_color: "#FF8A4C"
+  default_prompt: "使用 $kineloom 先通过六个问题了解我要的片长、画幅、风格、色彩、人群和剪辑手法，再自动制作、审片并交付成片。"
+policy:
+  allow_implicit_invocation: true

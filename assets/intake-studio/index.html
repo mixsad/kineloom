@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>KineLoom · 导演访谈室</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+  <header class="masthead">
+    <a class="brand" href="#" aria-label="KineLoom"><span class="mark">K</span><span><strong>KineLoom</strong><small>AI MOTION DIRECTOR</small></span></a>
+    <div class="session"><span class="pulse"></span> 本地私密访谈 · 不上传素材</div>
+  </header>
+  <main class="backdrop-copy" aria-hidden="true">
+    <span class="eyebrow">DIRECTOR'S INTAKE / 001</span>
+    <h1>六个选择，<br>决定一支片子的<span>呼吸</span>。</h1>
+    <p>从片长、画幅到色彩与节奏，像和一位导演坐在监视器前，把模糊的“好看”翻译成可以执行的视觉语言。</p>
+    <div class="reel"><span>HOOK</span><span>RHYTHM</span><span>COLOR</span><span>SOUND</span><span>PAYOFF</span></div>
+  </main>
+
+  <dialog id="studio" class="studio" open aria-labelledby="q-title">
+    <div class="dialog-top">
+      <div class="steps" id="steps" aria-label="访谈进度"></div>
+      <button class="ghost" id="back" type="button" aria-label="返回上一题">← <span>上一题</span></button>
+    </div>
+    <div id="content" class="content" aria-live="polite"></div>
+    <footer class="dialog-foot"><span id="foot-left">KINELOOM</span><span id="foot-right">1 / 6</span></footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
