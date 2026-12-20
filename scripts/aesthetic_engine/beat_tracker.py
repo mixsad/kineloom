@@ -18,11 +18,12 @@ from typing import Any
 import numpy as np
 from scipy.fft import rfft
 from scipy.ndimage import gaussian_filter1d
+from scipy.signal import butter, sosfilt
 
 from .common import DirectorError, now_iso, safe_float, which, write_json
 
 
-ANALYZER = "spectral-flux/tempogram/dp-beat/v1"
+ANALYZER = "multiband-flux/tempogram/dp-lowfreq-phase/v2"
 SAMPLE_RATE = 22050
 N_FFT = 1024
 HOP = 256
@@ -258,6 +259,69 @@ def _per_beat(values: np.ndarray, frames: np.ndarray, radius: int = 2) -> list[f
     return out
 
 
+def _align_beat_phase(low: np.ndarray, comb: np.ndarray, beat_times: list[float], bpm: float, duration: float) -> tuple[list[float], float, float, float, list[float]]:
+    """Snap a periodic pulse to the low-frequency groove rather than loud hats.
+
+    Tempo estimation is intentionally broad-band, but beat phase is not: kick
+    and bass accents have much more energy below ~240 Hz than off-beat hats.
+    We search every phase within half a period and score the low-band novelty
+    at the shifted pulse. The result is then refined again on a low-dominant
+    curve. This prevents a bright hi-hat on every off-beat from stealing the
+    grid while keeping the already-correct BPM untouched.
+    """
+    if not beat_times or len(low) == 0:
+        return beat_times, 0.0, 0.0, 0.0, []
+    period = 60.0 / max(1.0, float(bpm))
+    steps = max(49, int(round(period / 0.0025)) | 1)
+    offsets = np.linspace(-0.5 * period, 0.5 * period, steps, dtype=np.float64)
+    n = len(low)
+
+    def score_at(offset: float, curve: np.ndarray) -> tuple[float, np.ndarray]:
+        times = np.asarray(beat_times, dtype=np.float64) + offset
+        frames = np.rint(times * FRAME_RATE).astype(np.int64)
+        frames = frames[(frames >= 0) & (frames < n)]
+        if len(frames) < 2:
+            return 0.0, np.zeros(0, dtype=np.float32)
+        vals = np.asarray(_per_beat(curve, frames, radius=3), dtype=np.float64)
+        # Trim the weakest 15% so a quiet intro/outro does not dominate.
+        ordered = np.sort(vals); start = min(len(ordered) - 1, int(len(ordered) * 0.15))
+        return float(np.mean(ordered[start:])), vals
+
+    scores = np.asarray([score_at(float(off), low)[0] for off in offsets], dtype=np.float64)
+    # Tiny preference for the original grid only breaks exact ties.
+    scores = scores - 1e-6 * np.abs(offsets) / max(1e-6, period)
+    best_i = int(np.argmax(scores)); best_offset = float(offsets[best_i]); best_score, best_vals = score_at(best_offset, low)
+    # Compare with the two off-phase controls a half-period away. A genuine
+    # kick phase is clearly stronger than the hi-hat phase; if both are equal,
+    # confidence collapses instead of reporting a false 0.99.
+    control_scores = []
+    for delta in (-0.5 * period, 0.5 * period):
+        off = best_offset + delta
+        while off > .5 * period: off -= period
+        while off < -.5 * period: off += period
+        control_scores.append(score_at(float(off), low)[0])
+    control = max(control_scores) if control_scores else 0.0
+    phase_conf = float(np.clip((best_score - control) / max(0.08, best_score), 0.0, 1.0))
+    aligned_curve = np.clip(0.78 * low + 0.22 * comb, 0.0, 2.0).astype(np.float32)
+    aligned: list[float] = []
+    for t in beat_times:
+        nominal = t + best_offset
+        if nominal < -0.04 or nominal > duration + 0.04:
+            continue
+        frame = int(round(max(0.0, min(duration, nominal)) * FRAME_RATE))
+        radius = max(1, int(round(0.045 * FRAME_RATE)))
+        a, b = max(0, frame - radius), min(n, frame + radius + 1)
+        if b > a:
+            local = a + int(np.argmax(aligned_curve[a:b]))
+            refined = _refine_time(local, aligned_curve, np.arange(n, dtype=np.float64) / FRAME_RATE)
+        else:
+            refined = nominal
+        refined = max(0.0, min(duration, refined))
+        if not aligned or refined > aligned[-1] + 0.06:
+            aligned.append(refined)
+    return aligned, best_offset * 1000.0, phase_conf, best_score, [float(x) for x in best_vals]
+
+
 def _energy_per_beat(y: np.ndarray, beats: list[float], duration: float) -> list[float]:
     if not beats:
         return []
@@ -276,6 +340,26 @@ def _energy_per_beat(y: np.ndarray, beats: list[float], duration: float) -> list
     if ceil - floor < 1e-6:
         return [0.5] * len(arr)
     return [float(np.clip((x - floor) / (ceil - floor), 0.0, 1.0)) for x in arr]
+
+
+def _low_band_accent(y: np.ndarray, beats: list[float], period: float) -> list[float]:
+    """Measure actual 35–180 Hz attack energy at each tracked beat."""
+    if not beats or len(y) == 0:
+        return []
+    nyquist = SAMPLE_RATE / 2.0
+    sos = butter(4, [35.0 / nyquist, min(180.0, nyquist * .9) / nyquist], btype="bandpass", output="sos")
+    low_wave = sosfilt(sos, y.astype(np.float64)).astype(np.float32)
+    win = int(np.clip(period * 0.20, 0.045, 0.105) * SAMPLE_RATE)
+    raw: list[float] = []
+    for t in beats:
+        a = int(max(0.0, t) * SAMPLE_RATE); b = min(len(low_wave), a + win)
+        seg = low_wave[a:b]
+        raw.append(float(np.sqrt(np.mean(np.square(seg, dtype=np.float64)))) if len(seg) else 0.0)
+    arr = np.asarray(raw, dtype=np.float64)
+    lo, hi = np.percentile(arr, [12.0, 94.0])
+    if hi - lo < 1e-7:
+        return [0.5] * len(raw)
+    return [float(np.clip((x - lo) / (hi - lo), 0.0, 1.0)) for x in raw]
 
 
 def track_beats(audio_path: str | Path, duration: float | None = None, hint_bpm: float | None = None) -> dict[str, Any]:
@@ -339,10 +423,22 @@ def track_beats(audio_path: str | Path, duration: float | None = None, hint_bpm:
         beat_times.append(min(dur, beat_times[-1] + period))
     if dur - beat_times[-1] > period * 1.45:
         warnings.append("last_beat_far_from_track_end")
+    # Broad-band DP finds the tempo/periodic pulse; phase is then realigned on
+    # the low-frequency groove so off-beat hats cannot steal the grid merely
+    # because they are brighter in the full spectrum.
+    aligned_times, phase_shift_ms, phase_confidence, phase_floor_score, _ = _align_beat_phase(low, comb, beat_times, bpm, dur)
+    if len(aligned_times) >= 2:
+        beat_times = aligned_times
+        frames = np.clip(np.rint(np.asarray(beat_times) * FRAME_RATE).astype(np.int64), 0, max(0, len(comb) - 1))
+    period = float(np.median(np.diff(np.asarray(beat_times, dtype=np.float64)))) if len(beat_times) > 1 else 60.0 / bpm
+    while beat_times[-1] + period <= dur + 0.03:
+        beat_times.append(min(dur, beat_times[-1] + period))
+    if len(frames) < len(beat_times):
+        frames = np.concatenate([frames, np.clip(np.rint(np.asarray(beat_times[len(frames):]) * FRAME_RATE).astype(np.int64), 0, max(0, len(comb) - 1))])
     strengths_raw = _per_beat(comb, frames, radius=2)
     strong_scale = float(np.percentile(strengths_raw, 95)) if strengths_raw else 0.0
     strengths = [float(np.clip(x / max(0.08, strong_scale), 0.0, 1.0)) for x in strengths_raw] + [0.35] * (len(beat_times) - len(strengths_raw))
-    low_at_beats = _per_beat(low, frames, radius=2)
+    low_at_beats = _per_beat(low, frames, radius=3)
     low_scale = float(np.percentile(low_at_beats, 92)) if low_at_beats else 0.0
     low_at_beats = [float(np.clip(x / max(0.08, low_scale), 0.0, 1.0)) for x in low_at_beats] + [0.25] * (len(beat_times) - len(low_at_beats))
     # A transient exactly on sample zero has no previous spectral frame, so its
@@ -355,20 +451,22 @@ def track_beats(audio_path: str | Path, duration: float | None = None, hint_bpm:
             low_at_beats[0] = float(np.percentile(low_pos, 80.0))
         if full_pos:
             strengths[0] = float(np.percentile(full_pos, 80.0))
-    # 4/4 downbeat phase: low-frequency accents dominate, with a small bonus when
-    # the next two beats alternate stronger/weaker like kick-snare-kick-snare.
+    if phase_confidence < 0.16:
+        warnings.append("phase_ambiguous_low_frequency_groove_unclear")
+    # 4/4 downbeat: actual low-band attack energy is primary; spectral low flux
+    # is only a supporting cue. Full-band strength is excluded, so bright hats
+    # and backbeat snares cannot be promoted to the bar start. Confidence is the
+    # margin over the second-best phase.
+    low_band = _low_band_accent(y, beat_times, period)
     phases = []
     for phase in range(4):
-        idx = list(range(phase, len(beat_times), 4)); score = float(np.mean([0.72 * low_at_beats[i] + 0.28 * strengths[i] for i in idx])) if idx else 0.0
-        phases.append(score)
-    best_phase = int(np.argmax(phases))
-    db_phase = best_phase
-    # With a simple kick/snare pattern, phases 1 and 3 can be musically
-    # indistinguishable when the engine starts exactly on a strong beat. Within
-    # a small tolerance, prefer the bar that starts at the first tracked beat.
-    if beat_times[0] < max(0.08, period * 0.30) and phases[0] >= max(phases) - 0.12:
-        db_phase = 0
+        idx = list(range(phase, len(beat_times), 4)); phases.append(float(np.mean([0.68 * low_band[i] + 0.32 * low_at_beats[i] for i in idx])) if idx else 0.0)
+    db_phase = int(np.argmax(phases))
+    if beat_times[0] < max(0.08, period * 0.30) and phases[0] >= max(phases) - 0.08: db_phase = 0
+    ordered_phases = sorted(phases, reverse=True)
+    downbeat_confidence = float(np.clip((ordered_phases[0] - ordered_phases[1]) / max(0.08, ordered_phases[0]) / 0.16, 0.0, 1.0)) if len(ordered_phases) > 1 else 0.0
     downbeat_indices = list(range(db_phase, len(beat_times), 4))
+    if downbeat_confidence < 0.12: warnings.append("downbeat_phase_ambiguous_do_not_assume_bar_start")
     energy = _energy_per_beat(y, beat_times, dur)
     conf = float(np.clip(confidence * (0.72 + 0.28 * min(1.0, len(beat_times) / max(4.0, dur * bpm / 60.0 * 0.75))), 0.0, 1.0))
     if conf < 0.055:
@@ -378,7 +476,7 @@ def track_beats(audio_path: str | Path, duration: float | None = None, hint_bpm:
         fb_beats = _uniform_beats(0.0, dur, fb_period)
         result = _pack_result(path, dur, fallback_bpm, conf, fb_beats, [0.0] * len(fb_beats), list(range(0, len(fb_beats), 4)), [0.0] * len(fb_beats), "fallback", warnings, {"tempo_detail": tempo_detail, "rms": round(rms, 6), "raw_tracked_beats": [round(x, 4) for x in beat_times]})
         return result
-    result = _pack_result(path, dur, bpm, conf, beat_times, strengths, downbeat_indices, energy, "tracked", warnings, {"tempo_detail": tempo_detail, "rms": round(rms, 6), "downbeat_phase": db_phase, "downbeat_phase_scores": [round(x, 4) for x in phases], "median_beat_interval": round(period, 5)})
+    result = _pack_result(path, dur, bpm, conf, beat_times, strengths, downbeat_indices, energy, "tracked", warnings, {"tempo_detail": tempo_detail, "rms": round(rms, 6), "phase_confidence": round(float(phase_confidence), 4), "phase_shift_ms": round(float(phase_shift_ms), 2), "low_phase_score": round(float(phase_floor_score), 4), "downbeat_confidence": round(downbeat_confidence, 4), "downbeat_phase": db_phase, "downbeat_phase_scores": [round(x, 4) for x in phases], "low_band_accent": [round(x, 4) for x in low_band], "median_beat_interval": round(period, 5), "alignment_model": "low-frequency phase realignment / v2"})
     return result
 
 

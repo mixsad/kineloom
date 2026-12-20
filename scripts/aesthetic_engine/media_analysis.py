@@ -233,9 +233,9 @@ def write_semantic_review(project_dir: str | Path, manifest: dict[str, Any]) -> 
             if img is not None:
                 box = interpolate_subject(track, 0.0); panels.append((overlay_debug(img, box), f"still · box {box['confidence']:.2f} {box['source']}"))
         else:
-            cap = cv2.VideoCapture(str(path)); dur = float(asset.get("duration", 0.0))
+            cap = cv2.VideoCapture(str(path)); dur = float(asset.get("duration", 0.0)); offset = float(asset.get("in", 0.0) or 0.0)
             for frac in (0.12, 0.5, 0.88):
-                t = dur * frac; cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, frame = cap.read()
+                t = offset + dur * frac; cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, frame = cap.read()
                 if ok and frame is not None:
                     box = interpolate_subject(track, t); panels.append((overlay_debug(frame, box), f"t={t:.2f}s · box {box['confidence']:.2f} {box['source']}"))
             cap.release()

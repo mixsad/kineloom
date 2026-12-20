@@ -84,7 +84,14 @@ def cmd_plan(args: argparse.Namespace) -> int:
     project = Path(args.project).expanduser().resolve(); project.mkdir(parents=True, exist_ok=True)
     brief = _load_or_create_brief(project, args.brief, args.name)
     manifest = analyze_assets(project, brief) if not args.no_assets else {"assets": []}
-    if manifest.get("assets"):
+    highlight_path = project / "highlight_manifest.json"
+    if highlight_path.exists():
+        highlights = read_json(highlight_path)
+        covered = {str(Path(a.get("path", "")).expanduser().resolve()) for a in highlights.get("assets", [])}
+        originals = [a for a in manifest.get("assets", []) if not (a.get("type") == "video" and str(Path(a.get("path", "")).resolve()) in covered)]
+        manifest["longform_assets"] = len(highlights.get("assets", [])); manifest["assets"] = originals + list(highlights.get("assets", []))
+        eprint(f"✓ 已合并长视频高光候选：{len(highlights.get('assets', []))} 段")
+    if manifest.get("assets") and not manifest.get("longform_assets"):
         from aesthetic_engine.media_analysis import write_semantic_review
         review = write_semantic_review(project, manifest)
         eprint(f"✓ 素材语义审阅包：{review['directory']}（有标注时写入 semantic_annotations.json 后重跑 plan）")
@@ -114,6 +121,19 @@ def cmd_beats(args: argparse.Namespace) -> int:
         report = track_beats(args.audio, duration=args.duration, hint_bpm=args.hint_bpm); report["source"] = "cli"
     print(json.dumps({k: v for k, v in report.items() if k not in ("beats", "beat_strengths", "energy_curve")}, ensure_ascii=False, indent=2))
     print(f"beats: {len(report.get('beats', []))} · downbeats: {len(report.get('downbeats', []))}")
+    return 0
+
+
+def cmd_scan(args: argparse.Namespace) -> int:
+    from aesthetic_engine.longform import save_longform_report, scan_long_video, write_longform_review
+    report = scan_long_video(args.video, target_duration=args.target_duration, clip_length=args.clip_length, min_scene=args.min_scene, sample_fps=args.sample_fps, annotations=args.annotations, transcript=args.transcript)
+    out = save_longform_report(report, args.output)
+    review_files = write_longform_review(report, Path(out).parent / "longform_review")
+    print(f"✓ 扫描 {report['duration']:.1f}s → {len(report['scenes'])} 个场景 → {len(report['highlights'])} 个高光候选")
+    print(f"✓ 报告：{out}")
+    print(f"✓ 镜头清单：{Path(out).parent / 'highlight_manifest.json'}")
+    print(f"✓ 语义审阅图：{len(review_files)} 张 → {Path(out).parent / 'longform_review'}")
+    for h in report["highlights"][:8]: print(f"  #{h['rank']} {h['scene_id']} {h['start']:.2f}–{h['end']:.2f}s peak {h['action_peak_time']:.2f}s score {h['score']:.3f} {','.join(h['reasons'][:4])}")
     return 0
 
 
@@ -192,6 +212,7 @@ def build_parser() -> argparse.ArgumentParser:
     pl = sub.add_parser("plan", help="分析素材并将简报拆成节拍时间线"); pl.add_argument("--project", "--out", dest="project", required=True); pl.add_argument("--brief"); pl.add_argument("--name"); pl.add_argument("--no-assets", action="store_true"); pl.set_defaults(func=cmd_plan)
     bt = sub.add_parser("beats", help="从歌曲/视频音轨提取 BPM、拍点、强拍与能量曲线"); bt.add_argument("--audio", required=True); bt.add_argument("--output"); bt.add_argument("--duration", type=float); bt.add_argument("--hint-bpm", type=float); bt.set_defaults(func=cmd_beats)
     rv = sub.add_parser("review", help="为素材生成语义审阅图、主体框提案与标注模板"); rv.add_argument("--project", required=True); rv.set_defaults(func=cmd_review)
+    sc = sub.add_parser("scan", help="扫描长视频：场景切分、运动峰值、音频能量与高光候选"); sc.add_argument("--video", required=True); sc.add_argument("--output", required=True); sc.add_argument("--target-duration", type=float, default=30.0); sc.add_argument("--clip-length", type=float, default=3.0); sc.add_argument("--min-scene", type=float, default=1.2); sc.add_argument("--sample-fps", type=float, default=4.0); sc.add_argument("--annotations"); sc.add_argument("--transcript"); sc.set_defaults(func=cmd_scan)
     r = sub.add_parser("render", help="渲染镜头、合成原创建模音轨并封装成片"); r.add_argument("--project", required=True); r.add_argument("--output"); r.add_argument("--quiet", action="store_true"); r.set_defaults(func=cmd_render)
     q = sub.add_parser("qa", help="技术质检、响度测量并导出联系表"); q.add_argument("--project", required=True); q.add_argument("--video"); q.set_defaults(func=cmd_qa)
     pk = sub.add_parser("package", help="整理成片、字幕、封面、源码与报告为交付包"); pk.add_argument("--project", required=True); pk.set_defaults(func=cmd_package)

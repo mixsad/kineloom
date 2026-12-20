@@ -244,6 +244,57 @@ def _deduplicate(candidates: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return kept
 
 
+def _complete_moving_subject(work: np.ndarray, box: dict[str, Any], motion: np.ndarray | None) -> dict[str, Any]:
+    """Expand a highlight-only proposal to the full coherent moving silhouette.
+
+    Temporal frame difference is strongest on bright paint/lights and moving
+    edges, so a pure saliency contour can describe only the lower body of a
+    vehicle. Bridge those edges, take the motion component overlapping the
+    proposal, and union it with the bright core. Dark roofs/windows that move
+    with the same rigid body are then included in the normalized box.
+    """
+    if motion is None or motion.size == 0:
+        return box
+    H, W = motion.shape[:2]
+    m = _robust_unit(motion)
+    # Threshold relative to the active motion distribution. A high absolute
+    # floor prevents compression noise from becoming a giant foreground blob.
+    hi = float(np.percentile(m, 97.0)); thr = max(0.16, hi * 0.24)
+    mask = (m >= thr).astype(np.uint8) * 255
+    kernel = max(5, int(round(min(H, W) * 0.085))); kernel += 1 - kernel % 2
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kernel, kernel)))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask, 8)
+    if n <= 1:
+        return box
+    bx0 = int(round((box["x"]) * W)); by0 = int(round((box["y"]) * H)); bx1 = int(round((box["x"] + box["w"]) * W)); by1 = int(round((box["y"] + box["h"]) * H))
+    area_best = max(1.0, float((bx1 - bx0) * (by1 - by0))); frame_area = float(W * H); best_score = -1.0; chosen = None
+    for label in range(1, n):
+        x, y, w, h, area = [int(v) for v in stats[label]]
+        if area < frame_area * 0.0012 or area > frame_area * 0.58:
+            continue
+        ix0, iy0, ix1, iy1 = max(x, bx0), max(y, by0), min(x + w, bx1), min(y + h, by1)
+        inter = max(0, ix1 - ix0) * max(0, iy1 - iy0)
+        if inter <= 0:
+            continue
+        union_w, union_h = max(x + w, bx1) - min(x, bx0), max(y + h, by1) - min(y, by0)
+        ratio = (union_w * union_h) / area_best
+        if ratio > 5.2 or union_w > W * .82 or union_h > H * .88:
+            continue
+        score = inter / area_best + .12 * (area / frame_area) - .025 * max(0.0, ratio - 2.4)
+        if score > best_score: best_score = score; chosen = (min(x, bx0), min(y, by0), max(x + w, bx1), max(y + h, by1))
+    if chosen is None:
+        return box
+    x0, y0, x1, y1 = chosen
+    # If motion only caught the leading edge, use the higher-contrast half of
+    # the union as a lower bound, but never shrink the original salient core.
+    x0 = max(0, x0); y0 = max(0, y0); x1 = min(W, x1); y1 = min(H, y1)
+    if (x1 - x0) * (y1 - y0) <= area_best * 1.02:
+        return box
+    out = dict(box); out.update({"cx": (x0 + x1) / (2 * W), "cy": (y0 + y1) / (2 * H), "w": (x1 - x0) / W, "h": (y1 - y0) / H, "source": str(box.get("source")) + "+motion_union", "confidence": round(min(1.0, float(box.get("confidence", 0.5)) + 0.025), 4)})
+    return _normalise_box(out)
+
+
 def _detect_with_motion(bgr_frame: np.ndarray, motion_map: np.ndarray | None = None) -> list[dict[str, Any]]:
     if not isinstance(bgr_frame, np.ndarray) or bgr_frame.size == 0:
         return [_fallback_box(0.0, "empty_input")]
@@ -278,10 +329,14 @@ def _detect_with_motion(bgr_frame: np.ndarray, motion_map: np.ndarray | None = N
     if not boxes:
         return [_fallback_box(0.18)]
     best = boxes[0]
+    if motion is not None and not str(best.get("source", "")).startswith("face_"):
+        completed = _complete_moving_subject(work, best, motion)
+        if completed is not best:
+            boxes[0] = completed; best = completed
     sal_work = cv2.resize(sal, (128, 128)); sal_contrast = float(np.std(sal_work)); sal_mean = float(np.mean(sal_work))
     sal_peak_ratio = float(np.percentile(sal_work, 99.0)) / max(1e-5, sal_mean)
     diffuse = (sal_peak_ratio < 2.65) or (sal_mean > .55 and sal_contrast < .14)
-    if diffuse and best["source"] not in ("face_haar_frontal", "face_haar_profile", "motion_saliency"):
+    if diffuse and best["source"] not in ("face_haar_frontal", "face_haar_profile", "motion_saliency") and not str(best.get("source", "")).startswith("motion_saliency"):
         return [_fallback_box(.18, "diffuse_fallback")]
     if best["confidence"] < .29:
         boxes.append(_fallback_box(.20, "diffuse_fallback"))

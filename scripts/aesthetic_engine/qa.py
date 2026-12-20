@@ -134,7 +134,11 @@ def _creative_signals(timeline: dict[str, Any]) -> dict[str, Any]:
     errors_ms: list[float] = []
     for cut in (float(s["start"]) for s in shots[1:]):
         if grid: errors_ms.append(min(abs(cut - b) for b in grid) * 1000.0)
-    sync = {"bpm": round(bpm, 3), "beat_source": music.get("beat_source", "synthesized_grid"), "beat_confidence": music.get("beat_confidence"), "cuts_evaluated": len(errors_ms), "mean_cut_error_ms": round(float(np.mean(errors_ms)), 2) if errors_ms else None, "max_cut_error_ms": round(float(np.max(errors_ms)), 2) if errors_ms else None, "cuts_within_50ms": sum(e <= 50.0 for e in errors_ms)}
+    sync_warnings: list[str] = []
+    if music.get("beat_source") == "tracked":
+        if music.get("phase_confidence") is not None and float(music.get("phase_confidence")) < 0.16: sync_warnings.append("beat_phase_ambiguous: BPM is reliable but low-frequency phase separation is weak")
+        if music.get("downbeat_confidence") is not None and float(music.get("downbeat_confidence")) < 0.12: sync_warnings.append("downbeat_ambiguous: do not treat every fourth beat as a confident bar start")
+    sync = {"bpm": round(bpm, 3), "beat_source": music.get("beat_source", "synthesized_grid"), "tempo_confidence": music.get("beat_confidence"), "phase_confidence": music.get("phase_confidence"), "downbeat_confidence": music.get("downbeat_confidence"), "cuts_evaluated": len(errors_ms), "mean_cut_error_ms": round(float(np.mean(errors_ms)), 2) if errors_ms else None, "max_cut_error_ms": round(float(np.max(errors_ms)), 2) if errors_ms else None, "cuts_within_50ms": sum(e <= 50.0 for e in errors_ms), "warnings": sync_warnings}
     return {"density_shots_per_second": densities, "hook_title_present": bool(hook_text), "hook_title_start": hook_text.get("start") if hook_text else None, "overlay_count": len(overlays), "music_sync": sync, "template_signal_scores_0_10": scores}
 
 
@@ -264,7 +268,8 @@ def run_qa(project_dir: str | Path, video: str | Path | None = None) -> dict[str
         lines.append(f"| {c['name']} | {'✓' if c['passed'] else '✗'} | {c['expected']} | {c['actual']} |")
     sig = report["creative_signals"]
     sync = sig.get("music_sync", {})
-    lines += ["", "## 节奏信号", "", f"- 分段镜头密度（镜/秒）：{sig['density_shots_per_second']}", f"- 标题 overlay：{sig['overlay_count']} 个；首镜钩子标题：{'有' if sig['hook_title_present'] else '无'}", f"- 音乐：{sync.get('bpm')} BPM · {sync.get('beat_source')} · 置信度 {sync.get('beat_confidence')}；切点平均偏差 {sync.get('mean_cut_error_ms')} ms，最大 {sync.get('max_cut_error_ms')} ms，≤50 ms 的切点 {sync.get('cuts_within_50ms')}/{sync.get('cuts_evaluated')}。", "", "以上是结构化信号，不代替导演看图/听片。请打开 `contact_sheet.jpg` 与 `frames/`，按 8 项人工量表逐项给出证据和修改动作。", ""]
+    sync_warn_text = ("；相位/强拍警告：" + "；".join(sync.get("warnings", []))) if sync.get("warnings") else ""
+    lines += ["", "## 节奏信号", "", f"- 分段镜头密度（镜/秒）：{sig['density_shots_per_second']}", f"- 标题 overlay：{sig['overlay_count']} 个；首镜钩子标题：{'有' if sig['hook_title_present'] else '无'}", f"- 音乐：{sync.get('bpm')} BPM · {sync.get('beat_source')} · 速度置信度 {sync.get('tempo_confidence')} · 相位置信度 {sync.get('phase_confidence')} · 强拍置信度 {sync.get('downbeat_confidence')}；切点平均偏差 {sync.get('mean_cut_error_ms')} ms，最大 {sync.get('max_cut_error_ms')} ms，≤50 ms 的切点 {sync.get('cuts_within_50ms')}/{sync.get('cuts_evaluated')}{sync_warn_text}。", "", "以上是结构化信号，不代替导演看图/听片。请打开 `contact_sheet.jpg` 与 `frames/`，按 8 项人工量表逐项给出证据和修改动作。", ""]
     aesthetics = report.get("aesthetic_signals") or {}
     if aesthetics.get("available"):
         lines += ["## 审美像素信号", "", f"- 明暗：均值 {aesthetics['luma_mean']} / 标准差 {aesthetics['luma_std']}；局部明暗跨度 {aesthetics['focal_contrast']}。", f"- 高光溢出面积 {aesthetics['highlight_clip_fraction']:.2%}；近黑压暗面积 {aesthetics['shadow_crush_fraction']:.2%}；负空间估计 {aesthetics['negative_space_fraction']:.2%}。"]

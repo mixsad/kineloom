@@ -273,6 +273,7 @@ def render_visual_shots(timeline: dict[str, Any], work_dir: str | Path, progress
             render_shot["_beat_times"] = tracked_beats
             render_shot["_downbeats"] = downbeats
             render_shot["_beat_energies"] = beat_energies
+            render_shot["_downbeat_confidence"] = music_grid.get("downbeat_confidence")
         _emit(progress, "picture", f"{shot['id']} · {shot.get('role', 'shot')} · {src.get('type')}", base)
         if src.get("type") == "procedural":
             def sub_progress(sid: str, done: int, total: int) -> None:

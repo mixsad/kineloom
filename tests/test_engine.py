@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import copy
 import json
+import math
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,6 +27,8 @@ from aesthetic_engine.planner import make_timeline, validate_timeline
 from aesthetic_engine.renderer import grade_filter, prepare_audio
 from aesthetic_engine.beat_tracker import track_beats
 from aesthetic_engine.media_analysis import analyze_assets, analyze_image
+from aesthetic_engine.subject_locator import _complete_moving_subject, _normalise_box
+from aesthetic_engine.longform import scan_long_video
 
 
 class EngineTests(unittest.TestCase):
@@ -177,6 +181,34 @@ class EngineTests(unittest.TestCase):
             (root / "semantic_annotations.json").write_text(json.dumps({"assets": {"hero.jpg": {"subjects": [{"label": "orange sports car", "role": "hero"}], "scene": ["night studio"], "action": "hero pose", "hero_score": .96, "role_tags": ["hero", "establish", "payoff"], "focus": {"cx": .76, "cy": .56, "w": .28, "h": .42}}}}), encoding="utf-8")
             brief = normalize_brief(self.raw(duration=6, style="editorial_chrome", color="cold_steel", editing="cinematic_story")); manifest = analyze_assets(root, brief)
             a = manifest["assets"][0]; self.assertTrue(manifest["annotations_loaded"]); self.assertEqual(a["semantic"]["semantic_source"], "visual_review_annotation"); self.assertEqual(a["semantic"]["subjects"][0]["label"], "orange sports car"); self.assertEqual(a["focus"]["source"], "semantic_annotation"); self.assertAlmostEqual(a["focus"]["cx"], .76); self.assertIn("hero", a["tags"])
+
+    def test_offbeat_hats_do_not_steal_beat_phase_or_downbeat(self):
+        sr = 48000; dur = 8.0; n = int(sr * dur); y = np.zeros(n, np.float32); rng = np.random.default_rng(42); lead = .25; bpm = 100.0; period = 60.0 / bpm
+        for i, t in enumerate(np.arange(lead, dur, period)):
+            j = int(t * sr); m = min(n - j, int(.22 * sr)); tt = np.arange(m) / sr; f = 52 + 95 * np.exp(-tt * 26); body = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-tt * 14); y[j:j + m] += body * .55 * (1.18 if i % 4 == 0 else 1.0)
+            jh = j + int(period * .5 * sr)
+            if jh < n:
+                mh = min(n - jh, int(.07 * sr)); tt = np.arange(mh) / sr; raw = rng.normal(0, 1, mh).astype(np.float32); bright = np.diff(raw, n=2, prepend=[0, 0]) * .7; y[jh:jh + mh] += bright * np.exp(-tt * 48) * 1.15
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "offbeat.wav"
+            with wave.open(str(p), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(np.tanh(y), -1, 1) * 32767).astype("<i2").tobytes())
+            r = track_beats(p, duration=dur); self.assertLess(abs(r["bpm"] - 100.0), 1.0); self.assertGreater(r["bpm_confidence"], .8); self.assertIn("phase_confidence", r); self.assertIn("downbeat_confidence", r); self.assertGreater(r["phase_confidence"], .25); self.assertEqual(r["downbeat_phase"], 0); self.assertGreater(r["downbeat_confidence"], .6)
+            truth = [lead + i * period for i in range(len(r["beats"]))]; errors = [min(abs(b - t) for t in truth) for b in r["beats"]]; self.assertLess(float(np.median(errors)), .03); self.assertLess(abs(r["downbeats"][0] - lead), .03)
+
+    def test_motion_union_expands_bright_lower_part_to_full_subject(self):
+        motion = np.zeros((200, 300), np.float32); motion[46:154, 88:212] = 1.0; core = _normalise_box({"cx": .5, "cy": .64, "w": .32, "h": .16, "confidence": .86, "source": "motion_saliency"}); work = np.zeros((200, 300, 3), np.uint8); done = _complete_moving_subject(work, core, motion)
+        self.assertIn("motion_union", done["source"]); self.assertGreater(done["h"], .42); self.assertLess(abs(done["cy"] - .5), .06); self.assertGreater(done["w"], core["w"])
+
+    def test_longform_scanner_finds_scene_boundaries_and_motion_highlights(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td); W, H, fps = 240, 136, 10; proc = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", "-pix_fmt", "yuv420p", str(root / "long.mp4")], stdin=subprocess.PIPE)
+            assert proc.stdin is not None
+            specs = [(20, "still", "dark"), (20, "fast", "warm"), (20, "still", "cool"), (20, "fast", "blue")]
+            for count, kind, tone in specs:
+                for i in range(count):
+                    t = i / max(1, count - 1); img = np.zeros((H, W, 3), np.float32); img[:] = {"dark": (22, 24, 28), "warm": (28, 65, 120), "cool": (90, 52, 30), "blue": (110, 48, 24)}[tone]; cx = int(W * ((.18 + .64 * t) if kind == "fast" else .5)); cy = int(H * (.5 + (.25 * math.sin(t * 8 * math.pi) if kind == "fast" else 0))); cv2.circle(img, (cx, cy), 18 if kind == "fast" else 12, (70, 220, 250) if tone in ("blue", "warm") else (190, 180, 80), -1, cv2.LINE_AA); proc.stdin.write(np.clip(img, 0, 255).astype(np.uint8).tobytes())
+            proc.stdin.close(); self.assertEqual(proc.wait(), 0); report = scan_long_video(root / "long.mp4", target_duration=4.0, clip_length=1.5, min_scene=1.0, sample_fps=4.0)
+            self.assertGreaterEqual(len(report["scenes"]), 3); self.assertGreaterEqual(len(report["highlights"]), 2); top = sorted(report["highlights"][:2], key=lambda h: h["start"]); self.assertTrue(any(1.5 <= h["action_peak_time"] <= 4.0 for h in report["highlights"])); self.assertIn("motion", report["highlights"][0]["reasons"])
 
 
 if __name__ == "__main__":

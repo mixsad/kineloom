@@ -137,6 +137,9 @@ def _default_copy(brief: dict[str, Any], style: dict[str, Any]) -> dict[str, str
 def _asset_source_for_shot(asset: dict[str, Any], shot_duration: float, use_index: int, motion: str, role: str) -> dict[str, Any]:
     shared = {"focus": asset.get("focus"), "subject_track": asset.get("subject_track") or [], "subject_confidence": asset.get("subject_confidence", 0.0), "semantic_source": (asset.get("semantic") or {}).get("semantic_source", "automatic")}
     if asset["type"] == "video":
+        if asset.get("preselected"):
+            start = max(0.0, float(asset.get("in", asset.get("best_start", 0.0))))
+            return {"type": "video", "path": asset["path"], "in": round(start, 3), "asset_quality": asset.get("quality_score", 0.0), "highlight": asset.get("highlight"), **shared}
         samples = sorted(asset.get("samples", []), key=lambda s: s.get("quality", 0), reverse=True)
         # Prefer distinct quality-ranked in-points when a long clip is reused.
         candidate = samples[use_index % len(samples)] if samples else {"t": asset.get("best_start", 0.0) + 0.35}
@@ -156,6 +159,12 @@ def _asset_match_score(asset: dict[str, Any], role: str, use_count: int) -> floa
     if role in ("detail", "payoff", "cta"): score -= min(0.06, motion * 0.35)
     if asset.get("subject_confidence", 0.0) > 0.45: score += 0.025
     return score - use_count * 0.17
+
+
+def _asset_key(asset: dict[str, Any]) -> str:
+    if asset.get("preselected"):
+        return f"{asset.get('path')}@{asset.get('in', 0.0)}:{asset.get('highlight', {}).get('scene_id', '')}"
+    return str(asset.get("path", ""))
 
 
 def _make_overlays(copy_text: dict[str, str], shots: list[dict[str, Any]], orientation: str, style: dict[str, Any]) -> None:
@@ -195,12 +204,18 @@ def make_timeline(brief: dict[str, Any], manifest: dict[str, Any] | None = None,
     downbeats: list[float] = []
     beat_strengths: list[float] = []
     beat_energies: list[float] = []
+    phase_confidence = None
+    downbeat_confidence = None
+    beat_warnings: list[str] = []
     if beat_analysis:
         detected_bpm = float(beat_analysis.get("bpm") or bpm)
         if 40.0 <= detected_bpm <= 240.0:
             bpm = detected_bpm
         beat_source = str(beat_analysis.get("beat_source") or "tracked")
         beat_confidence = clamp(float(beat_analysis.get("bpm_confidence") or 0.0), 0.0, 1.0)
+        phase_confidence = beat_analysis.get("phase_confidence")
+        downbeat_confidence = beat_analysis.get("downbeat_confidence")
+        beat_warnings = [str(x) for x in (beat_analysis.get("warnings") or [])]
         measured = [float(x) for x in (beat_analysis.get("beats") or []) if math.isfinite(float(x))]
         if beat_source == "tracked" and len(measured) >= 4:
             tracked_beats = measured
@@ -229,10 +244,10 @@ def make_timeline(brief: dict[str, Any], manifest: dict[str, Any] | None = None,
         role = "hook" if i == 0 else role_for(progress)
         motion = motions[i % len(motions)]
         if assets:
-            ranked = sorted(assets, key=lambda a: _asset_match_score(a, role, asset_use.get(a["path"], 0)), reverse=True)
+            ranked = sorted(assets, key=lambda a: _asset_match_score(a, role, asset_use.get(_asset_key(a), 0)), reverse=True)
             asset = ranked[0]
-            used = asset_use.get(asset["path"], 0)
-            asset_use[asset["path"]] = used + 1
+            key = _asset_key(asset); used = asset_use.get(key, 0)
+            asset_use[key] = used + 1
             source = _asset_source_for_shot(asset, shot_duration, used, motion, role)
             source["selection_reason"] = {"role": role, "semantic_score": round(_asset_match_score(asset, role, used), 4), "used_before": used}
         else:
@@ -294,7 +309,7 @@ def make_timeline(brief: dict[str, Any], manifest: dict[str, Any] | None = None,
         "style": {"id": brief["style"], "label": style["label"], "en": style["en"], "mood": style["mood"], "family": style["family"], "energy": style["energy"], "bpm": bpm, "thesis": style["thesis"], "motion_tokens": style.get("motion_tokens", {})},
         "palette": edited_palette,
         "typography": style["type"],
-        "music": {"mode": brief.get("music_mode", "original"), "path": brief.get("music", ""), "bpm": bpm, "mood": style["mood"], "offset": 0.0, "beat_source": beat_source, "beat_confidence": round(beat_confidence, 4), "beats": tracked_beats, "downbeats": downbeats, "beat_strengths": beat_strengths, "energy_curve": beat_energies},
+        "music": {"mode": brief.get("music_mode", "original"), "path": brief.get("music", ""), "bpm": bpm, "mood": style["mood"], "offset": 0.0, "beat_source": beat_source, "beat_confidence": round(beat_confidence, 4), "phase_confidence": phase_confidence, "downbeat_confidence": downbeat_confidence, "beat_warnings": beat_warnings, "beats": tracked_beats, "downbeats": downbeats, "beat_strengths": beat_strengths, "energy_curve": beat_energies},
         "captions": [],
         "shots": shots,
         "production_notes": {

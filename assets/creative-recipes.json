@@ -121,9 +121,10 @@
         "gauge",
         "chrome",
         "road_grid",
-        "gauge",
-        "streaks",
+        "rain_glass",
         "type_burst",
+        "streaks",
+        "chrome",
         "horizon"
       ],
       "palette_hint": [
@@ -188,11 +189,12 @@
       "kinds": [
         "type_burst",
         "chrome",
-        "horizon",
-        "gauge",
+        "luxe_arc",
+        "topographic",
         "road_grid",
+        "rain_glass",
         "chrome",
-        "horizon",
+        "luxe_arc",
         "type_burst"
       ],
       "palette_hint": [
@@ -257,11 +259,12 @@
       "kinds": [
         "horizon",
         "streaks",
+        "rain_glass",
         "road_grid",
         "film_bloom",
+        "silk_aurora",
         "horizon",
-        "type_burst",
-        "horizon"
+        "type_burst"
       ],
       "palette_hint": [
         "sunset_amber",
@@ -325,10 +328,12 @@
       "kinds": [
         "film_bloom",
         "bokeh",
+        "rain_glass",
         "paper_ink",
+        "silk_aurora",
         "light_leak",
         "bokeh",
-        "film_bloom",
+        "rain_glass",
         "type_burst"
       ],
       "palette_hint": [
@@ -393,11 +398,13 @@
       "kinds": [
         "film_bloom",
         "bokeh",
-        "chrome",
+        "glass_prism",
+        "silk_aurora",
         "light_leak",
-        "film_bloom",
-        "type_burst",
-        "bokeh"
+        "chrome",
+        "bokeh",
+        "glass_prism",
+        "type_burst"
       ],
       "palette_hint": [
         "pastel_dream",
@@ -463,9 +470,10 @@
         "film_bloom",
         "paper_ink",
         "bokeh",
+        "silk_aurora",
+        "light_leak",
         "paper_ink",
-        "type_burst",
-        "paper_ink"
+        "type_burst"
       ],
       "palette_hint": [
         "ink_red",
@@ -530,10 +538,11 @@
         "type_burst",
         "swiss_grid",
         "type_burst",
-        "chrome",
+        "topographic",
         "swiss_grid",
+        "glass_prism",
         "type_burst",
-        "gauge",
+        "topographic",
         "type_burst"
       ],
       "palette_hint": [
@@ -598,11 +607,12 @@
       "kinds": [
         "chrome",
         "type_burst",
+        "glass_prism",
         "streaks",
         "chrome",
-        "swiss_grid",
-        "chrome",
-        "gauge",
+        "topographic",
+        "glass_prism",
+        "silk_aurora",
         "type_burst"
       ],
       "palette_hint": [
@@ -666,11 +676,13 @@
       "mood": "sleek",
       "kinds": [
         "swiss_grid",
+        "topographic",
+        "glass_prism",
         "chrome",
-        "gauge",
         "type_burst",
-        "road_grid",
-        "chrome",
+        "topographic",
+        "glass_prism",
+        "luxe_arc",
         "type_burst"
       ],
       "palette_hint": [
@@ -736,11 +748,12 @@
         "swiss_grid",
         "type_burst",
         "streaks",
-        "chrome",
+        "glass_prism",
+        "topographic",
         "swiss_grid",
-        "road_grid",
+        "rain_glass",
         "type_burst",
-        "gauge"
+        "glass_prism"
       ],
       "palette_hint": [
         "ink_red",
@@ -803,12 +816,14 @@
       "mood": "sleek",
       "kinds": [
         "black_velvet",
+        "luxe_arc",
         "black_gold_lines",
-        "chrome",
         "black_velvet",
+        "silk_aurora",
         "film_bloom",
-        "black_gold_lines",
-        "type_burst"
+        "luxe_arc",
+        "type_burst",
+        "black_gold_lines"
       ],
       "palette_hint": [
         "black_gold",
@@ -873,11 +888,12 @@
         "streaks",
         "gauge",
         "road_grid",
+        "glass_prism",
+        "streaks",
         "type_burst",
         "gauge",
-        "streaks",
+        "chrome",
         "road_grid",
-        "horizon",
         "type_burst"
       ],
       "palette_hint": [

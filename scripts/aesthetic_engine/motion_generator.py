@@ -112,6 +112,7 @@ class ProceduralRenderer:
         self.beat_times = [float(x) for x in (shot.get("_beat_times") or [])]
         self.downbeats = [float(x) for x in (shot.get("_downbeats") or [])]
         self.beat_energies = [float(x) for x in (shot.get("_beat_energies") or [])]
+        self.downbeat_confidence = float(shot.get("_downbeat_confidence") if shot.get("_downbeat_confidence") is not None else 1.0)
         self.beat_pulse = 0.0
         self.beat_index = 0
         self.rng = np.random.default_rng(self.seed)
@@ -211,7 +212,7 @@ class ProceduralRenderer:
             if bi >= 0:
                 last_beat = self.beat_times[bi]; next_beat = self.beat_times[bi + 1] if bi + 1 < len(self.beat_times) else last_beat + 60.0 / self.bpm
                 energy = self.beat_energies[bi] if bi < len(self.beat_energies) else 0.65
-                is_down = any(abs(last_beat - d) <= max(0.025, (next_beat - last_beat) * 0.12) for d in self.downbeats)
+                is_down = self.downbeat_confidence >= 0.35 and any(abs(last_beat - d) <= max(0.025, (next_beat - last_beat) * 0.12) for d in self.downbeats)
                 age = max(0.0, global_t - last_beat)
             else:
                 period = 60.0 / self.bpm; last_beat = self.beat_times[0] - period; next_beat = self.beat_times[0]; energy = 0.5; is_down = False; age = max(0.0, global_t - last_beat)
@@ -637,6 +638,68 @@ class ProceduralRenderer:
 
     def _scene_light_leak(self, t: float) -> np.ndarray:
         return self._dream_layers(t, "leak")
+
+    def _scene_rain_glass(self, t: float) -> np.ndarray:
+        """Night rain on glass: defocused practicals behind refractive droplets."""
+        W, H = self.width, self.height
+        base = self._dark_base()
+        rng = np.random.default_rng(self.seed + 51)
+        # Cool/warm city practicals sit far behind the glass and never resolve.
+        for k in range(9):
+            px = .12 + .76 * float(rng.random()); py = .16 + .62 * float(rng.random())
+            color = self.energy if k % 3 == 0 else (self.secondary if k % 2 else self.support)
+            base = self._glow(base, px + .018 * math.sin(t * 1.3 + k), py, .11 + .12 * float(rng.random()), .075 + .08 * float(rng.random()), color * (.22 + .08 * (k % 2)), .9)
+        # Colour-full soft background, then glass darkens the gaps between drops.
+        far = cv2.GaussianBlur(base, (0, 0), max(3.0, min(W, H) * .006))
+        base = cv2.addWeighted(base, .62, far, .38, 0)
+        wet = np.zeros_like(base); glint = np.zeros_like(base)
+        for k in range(52):
+            x = .04 + .92 * float(rng.random()); phase = float(rng.random()); speed = .18 + .34 * float(rng.random()); q = (phase + t * speed) % 1.16 - .08
+            y = H * q; trail = H * (.025 + .12 * float(rng.random())); wobble = math.sin(y / max(1.0, H) * 14 + k) * W * .006
+            thick = max(1, int(min(W, H) * (.0012 + float(rng.random()) * .0032))); col = self.secondary if k % 4 else self.bright
+            pts = []
+            for j in range(8):
+                s = j / 7.0; pts.append([int(x * W + wobble * s + math.sin(s * 7 + k) * W * .003), int(y - trail * (1 - s))])
+            arr = np.array(pts, np.int32).reshape((-1, 1, 2)); cv2.polylines(wet, [arr], False, tuple(int(v) for v in col * .42), thick, cv2.LINE_AA); cv2.circle(glint, (int(pts[-1][0]), int(pts[-1][1])), max(1, thick + 1), tuple(int(v) for v in self.bright * .78), -1, cv2.LINE_AA)
+        wet_blur = cv2.GaussianBlur(wet, (0, 0), max(1.0, min(W, H) * .0018)); glint_blur = cv2.GaussianBlur(glint, (0, 0), max(1.5, min(W, H) * .004))
+        out = cv2.addWeighted(base, .82, wet_blur, .60, 0); out = cv2.addWeighted(out, 1.0, glint, .85, 0); return cv2.addWeighted(out, 1.0, glint_blur, .35, 0)
+
+    def _scene_silk_aurora(self, t: float) -> np.ndarray:
+        """Long translucent ribbons that behave like backlit silk in slow wind."""
+        W, H = self.width, self.height; lw, lh = max(180, W // 4), max(240, H // 4); yy, xx = np.mgrid[0:lh, 0:lw].astype(np.float32)
+        x = xx / max(1, lw - 1); y = yy / max(1, lh - 1); phase = 2 * math.pi * t * .42 + self.seed * .17
+        arr = self.bg0.reshape(1, 1, 3) * (1 - y[..., None] * .54) + self.bg1.reshape(1, 1, 3) * (y[..., None] * .54)
+        colors = [self.support, self.energy, self.bright, self.secondary, self.primary if hasattr(self, 'primary') else self.secondary]
+        for k in range(6):
+            base_y = .14 + k * .145; freq = 2.1 + k * .31; center = base_y + (.075 + .018 * k) * np.sin(freq * x * math.pi * 2 + phase * (1 + .11 * k) + k * .9) + .035 * np.sin((3.4 + k * .2) * x * 2 * math.pi - phase * .7); width = .022 + .018 * (1 + math.sin(phase + k) ** 2); d = (y - center) / width; band = np.exp(-d * d); crest = np.exp(-((d + .23) / .22) ** 2); weave = .68 + .32 * np.sin(x * 24 * math.pi + phase * 1.6 + k); col = colors[k % len(colors)]; arr += band[..., None] * col.reshape(1, 1, 3) * (.25 * weave[..., None]) + crest[..., None] * self.bright.reshape(1, 1, 3) * (.12 * weave[..., None]); arr += np.exp(-d * d * .18)[..., None] * self.secondary.reshape(1, 1, 3) * .06
+        out = cv2.resize(np.clip(arr, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_CUBIC); soft = cv2.GaussianBlur(out, (0, 0), max(2.0, min(W, H) * .005)); return cv2.addWeighted(out, .84, soft, .16, 0)
+
+    def _scene_glass_prism(self, t: float) -> np.ndarray:
+        """Dispersive caustics moving through three abstract glass bodies."""
+        W, H = self.width, self.height; lw, lh = max(180, W // 3), max(240, H // 3); yy, xx = np.mgrid[0:lh, 0:lw].astype(np.float32); x = xx / max(1, lw - 1); y = yy / max(1, lh - 1); phase = 2 * math.pi * t * .46 + self.seed * .13; arr = np.broadcast_to(self.bg0.reshape(1, 1, 3), (lh, lw, 3)).astype(np.float32).copy()
+        palette = [self.secondary, self.energy, self.bright]
+        for k in range(4):
+            cx = .50 + .30 * math.sin(phase * (.7 + .09 * k) + k * 1.8 + .7); cy = .50 + .24 * math.cos(phase * (.55 + .06 * k) + k * 1.2); ang = -.65 + k * .43 + .16 * math.sin(phase * .6 + k); ca, sa = math.cos(ang), math.sin(ang); u = (x - cx) * ca + (y - cy) * sa; v = -(x - cx) * sa + (y - cy) * ca; spot = np.exp(-((u / (.17 + .025 * k)) ** 2 + (v / (.06 + .012 * k)) ** 2) * 1.6); base_col = palette[k % len(palette)].reshape(3)
+            for ch, shift in enumerate((-.24, -.07, .19)):
+                wave = np.sin(u * (36 + 5 * k) + v * 13 + phase * (1.3 + .12 * k) + shift * 6 + k); band = np.clip((wave - .05) / .95, 0, 1) ** 3.2; other = palette[(k + ch + 1) % len(palette)].reshape(3); arr[..., ch] += spot * band * (base_col[ch] * .75 + other[ch] * .32)
+            rim = np.exp(-((np.sqrt((u / .18) ** 2 + (v / .07) ** 2) - .88) / .09) ** 2); arr += rim[..., None] * base_col.reshape(1, 1, 3) * .15
+        out = cv2.resize(np.clip(arr, 0, 255).astype(np.uint8), (W, H), interpolation=cv2.INTER_CUBIC); return cv2.GaussianBlur(out, (0, 0), max(.7, min(W, H) * .0012))
+
+    def _scene_topographic(self, t: float) -> np.ndarray:
+        """A living contour map: precise isolines over a slowly warping field."""
+        W, H = self.width, self.height; lw, lh = max(180, W // 3), max(240, H // 3); yy, xx = np.mgrid[0:lh, 0:lw].astype(np.float32); x = xx / max(1, lw - 1) * 2 - 1; y = yy / max(1, lh - 1) * 2 - 1; phase = 2 * math.pi * t * .38 + self.seed * .11
+        field = np.sin(3.0 * x + phase * .7) * np.cos(3.7 * y - phase * .5) + .52 * np.sin(4.8 * (x * .62 + y * .42) - phase * .85) + .30 * np.cos((x * x + y * y) * 4.4 - phase * .5)
+        base = self.bg0.reshape(1, 1, 3) * (1 - .42 * (y[..., None] * .5 + .5)) + self.bg1.reshape(1, 1, 3) * (.42 * (y[..., None] * .5 + .5)); line = np.exp(-((np.sin(field * 8.2 + phase * .35)) / .115) ** 2); ridge = line ** 2.4; height = np.clip((field + 1.8) / 3.6, 0, 1); primary = self.secondary.reshape(1, 1, 3) * (line * (.22 + .35 * height))[..., None]; accent = self.energy.reshape(1, 1, 3) * (ridge * height ** 1.8)[..., None] * (.58 + .18 * self.beat_pulse); hot = self.bright.reshape(1, 1, 3) * ((ridge ** 4) * np.clip((height - .62) * 3.0, 0, 1))[..., None] * .65; arr = np.clip(base + primary + accent + hot, 0, 255).astype(np.uint8); out = cv2.resize(arr, (W, H), interpolation=cv2.INTER_CUBIC); glow = cv2.GaussianBlur(out, (0, 0), max(3.0, min(W, H) * .009)); return cv2.addWeighted(out, .90, glow, .16, 0)
+
+    def _scene_luxe_arc(self, t: float) -> np.ndarray:
+        """Quiet architectural light: a cropped satin disc and concentric rim arcs."""
+        W, H = self.width, self.height; base = self._dark_base(); phase = math.pi * t; base = self._glow(base, .72 + .05 * math.sin(phase), .47, .50, .36 * W / H, self.energy * .13, .9); disc = np.zeros_like(base); glow = np.zeros_like(base); cx = int(W * (.68 - .06 * t)); cy = int(H * .53); R = int(min(W, H) * .31)
+        cv2.circle(disc, (cx, cy), R, tuple(int(v) for v in (self.bg1 * 1.35 + self.secondary * .10)), -1, cv2.LINE_AA)
+        # Satin face gradient is masked to the disc, with no fuzzy blob outline.
+        yy = np.arange(H, dtype=np.float32)[:, None]; band = np.clip((yy - (cy - R)) / max(1, 2 * R), 0, 1); tint = self.bg1.reshape(1, 1, 3) * (1 - band[..., None]) + (self.secondary * .34 + self.energy * .08).reshape(1, 1, 3) * band[..., None]; mask = cv2.circle(np.zeros((H, W), np.uint8), (cx, cy), R, 255, -1) > 0; disc[mask] = np.clip(np.broadcast_to(tint, (H, W, 3))[mask] * .80, 0, 255).astype(np.uint8)
+        for k in range(6):
+            rr = int(R * (1.08 + k * .13)); a0 = -156 + k * 3 + 8 * math.sin(phase + k * .4); a1 = 38 + k * 4 + 14 * math.sin(phase * .8 + k); col = self.bright if k == 0 else (self.energy if k < 3 else self.secondary); thick = max(1, int(min(W, H) * (.006 if k == 0 else .0022))); cv2.ellipse(disc, (cx, cy), (rr, rr), 0, a0, a1, tuple(int(v) for v in col * (.86 if k == 0 else .42 - .04 * k)), thick, cv2.LINE_AA); cv2.ellipse(glow, (cx, cy), (rr, rr), 0, a0, a1, tuple(int(v) for v in (self.energy if k == 0 else self.secondary) * .56), thick * (4 if k == 0 else 2), cv2.LINE_AA)
+        blurred = cv2.GaussianBlur(glow, (0, 0), max(8.0, min(W, H) * .018)); out = cv2.addWeighted(base, 1, blurred, .78, 0); return cv2.addWeighted(out, 1, disc, .94, 0)
 
     def _scene_paper_ink(self, t: float) -> np.ndarray:
         lw, lh = max(160, self.width // 4), max(220, self.height // 4)
