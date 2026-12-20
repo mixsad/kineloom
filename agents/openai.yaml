@@ -1,6 +1,6 @@
 interface:
   display_name: "KineLoom"
-  short_description: "六问捕捉创意，自动导演、剪辑、混音、质检并交付有美感的视频"
+  short_description: "面向 AI Agent 的视频导演与自动剪辑 Skill：六问捕捉创意，自动成片"
   icon_small: "./assets/icon.svg"
   icon_large: "./assets/icon.svg"
   brand_color: "#FF8A4C"

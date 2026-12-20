@@ -5,18 +5,31 @@
 <h1 align="center">KineLoom</h1>
 
 <p align="center"><strong>把节奏、主体与光，织成一支片子。</strong><br>
-An AI motion director that turns a brief into a beat-synced, subject-aware film.</p>
+The <strong>Agent Skill</strong> for beat-synced, subject-aware AI video directing.</p>
 
 <p align="center">
   <img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-111827?style=flat-square&logo=python&logoColor=white">
   <img alt="FFmpeg" src="https://img.shields.io/badge/FFmpeg-9.x-15803D?style=flat-square&logo=ffmpeg&logoColor=white">
+  <img alt="Agent Skill" src="https://img.shields.io/badge/Agent-Skill-2563EB?style=flat-square">
+  <img alt="AI Video Director Skill" src="https://img.shields.io/badge/AI-Video%20Director%20Skill-7C3AED?style=flat-square">
   <img alt="Tests" src="https://img.shields.io/badge/tests-18%20passing-0F766E?style=flat-square">
   <img alt="License of bundled fonts" src="https://img.shields.io/badge/fonts-SIL%20OFL-9A3412?style=flat-square">
 </p>
 
-**KineLoom** 是一个面向 Agent 的视频导演与自动剪辑引擎。它不是把素材机械拼接，而是先把模糊的“我想要一条好看、有感觉的视频”拆成六个创作决定，再依次完成风格定调、镜头编排、素材语义审阅、主体感知重构、真实音乐跟拍、动效生成、混音、审片与交付。
+**KineLoom is an Agent Skill for AI video directing and automated editing.** 它是一个可以直接安装到 AI Agent 中的**视频导演 Skill／AI 视频剪辑技能**：入口是标准的 `SKILL.md`，调用名是 `$kineloom`，并自带完整 Python 渲染引擎、创意访谈界面、参考规范、素材工具与自动测试。
+
+它不是把素材机械拼接，而是先把模糊的“我想要一条好看、有感觉的视频”拆成六个创作决定，再依次完成风格定调、镜头编排、素材语义审阅、主体感知重构、真实音乐跟拍、动效生成、混音、审片与交付。
 
 名字来自 **Kine**（cinema / kinetic，电影与运动）和 **Loom**（织机）：节奏是经线，主体、色彩、字体、光线与声音是纬线，KineLoom 把它们织成同一支片子。
+
+### 为什么它是一个 Skill
+
+- **标准化入口**：根目录的 [`SKILL.md`](SKILL.md) 包含技能名称、触发场景、完整导演流程、工具路由和质量门槛；Agent 加载后按同一套方法工作。
+- **可安装、可调用**：`install_skill.sh` 会把仓库链接到 Agent 的 skills 目录，用户可直接说“用 `$kineloom` 给我做一条 30 秒拍车短片”。
+- **不只是提示词**：Skill 内含可执行的 12 风格配方、动效曲线、Beat Tracker、主体轨迹、渲染器、混音器、QA 与交付工具。
+- **面向多种支持 `SKILL.md` 的 Agent runtime**：当前安装脚本默认链接到 Codex skills 目录；其它 runtime 可将整个仓库放入自己的 skills 目录。
+
+搜索关键词：**AI Video Director Skill、Video Editing Agent Skill、AI 视频剪辑 Skill、Automated Video Editing Skill、Motion Design Skill、Creative Coding Agent Skill**。
 
 ## 它具体能做出什么
 

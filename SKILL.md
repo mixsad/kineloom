@@ -1,6 +1,11 @@
 ---
 name: kineloom
 description: 把一句模糊的视频想法变成有审美、有节奏、可交付的成片：先以六步创意访谈采集片长、画幅、风格、色彩、人群与剪辑手法，再自动选风格 token、拆解分镜、匹配已有素材/程序化图形/Blender/Remotion/成片软件或经授权的 AI 生成后端，渲染、混音、质检并打包；覆盖拍车快剪、抖音情绪剪辑、审美炫技、AI 视频、品牌与产品短片。用户要“做/剪/生成/重做一条有美感的视频”时使用。只查资料、只要文字脚本或只问单个参数时不触发整套制作。
+metadata:
+  display-name: KineLoom
+  category: video-production
+  skill-type: agent-skill
+  tags: ai-video, video-editing, motion-design, beat-tracking, subject-aware-reframing, automated-editing
 ---
 
 # KineLoom
